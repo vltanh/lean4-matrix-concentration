@@ -133,6 +133,18 @@ related_formalizations:
       Lean 4. Lieb's theorem and the two-sided tail bound for real symmetric matrices bounded in
       norm. (Search of 21 December 2026; read as text at commit c0cb8d9, not built. No code of it is
       used.)
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "independent"
+    note: >-
+      Lean 4. Lieb's theorem and the tail bound of Tropp's Theorem 1.4 for Hermitian matrices bounded
+      above, on finite probability spaces. (Search of 21 December 2026; read as text at commit
+      30e6e2a, not built. No code of it is used.)
+  - id: "https://github.com/YuanheZ/lean-stat-learning-theory"
+    relationship: "independent"
+    note: >-
+      Lean 4. Lieb's theorem and the two-sided tail bound for real symmetric matrices bounded in
+      norm, after Vershynin's book. (Search of 21 December 2026; read as text at commit d0f506f, not
+      built. No code of it is used.)
   - id: "https://github.com/allenhaozhu/NTK-Lean"
     relationship: "independent"
     note: >-

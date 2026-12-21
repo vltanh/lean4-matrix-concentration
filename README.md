@@ -254,6 +254,8 @@ Lieb's theorem and the matrix Bernstein inequality have been formalized several 
 | [LionSR/QICLean](https://github.com/LionSR/QICLean) | Lieb's theorem; Bernstein's tail bound for Hermitian and rectangular matrices |
 | [Lean-MoDS/StatsMLlib](https://github.com/Lean-MoDS/StatsMLlib) | Lieb's theorem; the two-sided tail bound for real symmetric matrices, after Vershynin's book |
 | [dududuguo/HighDimProb](https://github.com/dududuguo/HighDimProb) | Lieb's theorem; the two-sided tail bound for real symmetric matrices |
+| [cslib-community/cslib-frontier](https://github.com/cslib-community/cslib-frontier) | Lieb's theorem; the one-sided tail bound for Hermitian matrices bounded above, on finite probability spaces |
+| [YuanheZ/lean-stat-learning-theory](https://github.com/YuanheZ/lean-stat-learning-theory) | Lieb's theorem; the two-sided tail bound for real symmetric matrices, after Vershynin's book |
 | [allenhaozhu/NTK-Lean](https://github.com/allenhaozhu/NTK-Lean) | Lieb's theorem and the tail bound for Hermitian matrices, for [arXiv:2611.27487](https://arxiv.org/abs/2611.27487); only the paper was read |
 
 Related trace inequalities are in
