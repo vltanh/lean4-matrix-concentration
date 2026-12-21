@@ -16,6 +16,10 @@ spectral norm of a square matrix is at most twice the largest value of its bilin
 The bound on the number of points is the exponential-moment count
 `#{z : ∑ zᵢ² ≤ 16 n} ≤ e^(t · 16 n) (∑_{m ∈ ℤ} e^(−t m²))ⁿ` with `t = 1/16`, and
 `∑_{m ∈ ℤ} e^(−m²/16) ≤ 1 + 2 / (e^(1/16) − 1) ≤ 33`.
+
+Adapted from `Basic/Analysis/GridNet.lean` of lean4-power-of-few
+(https://github.com/vltanh/lean4-power-of-few, commit 9a6a8eda312226a3d573a1419fb8006423b86e6a,
+Apache-2.0).
 -/
 
 @[expose] public section

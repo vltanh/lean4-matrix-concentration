@@ -30,6 +30,10 @@ vertices (see `MatrixConcentration.FeigeOfek.Light`).
   Algorithms 27 (2005), 251-275.
 * J. Friedman, J. Kahn and E. Szemerédi, *On the second eigenvalue of random regular graphs*, STOC
   1989, 587-598.
+
+Adapted from `External/FeigeOfek/Defs.lean` and `External/FeigeOfek/Light.lean` of
+lean4-power-of-few (https://github.com/vltanh/lean4-power-of-few, commit
+9a6a8eda312226a3d573a1419fb8006423b86e6a, Apache-2.0).
 -/
 
 @[expose] public section

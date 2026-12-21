@@ -1,0 +1,22 @@
+{
+  "challenge_module": "MatrixBernstein.Challenge",
+  "solution_module": "MatrixBernstein.Solution",
+  "theorem_names": [
+    "MatrixBernsteinChallenge.isGreatest_lambdaMax",
+    "MatrixBernsteinChallenge.isLeast_lambdaMin",
+    "MatrixBernsteinChallenge.cfc_exp_eq_exp",
+    "MatrixBernsteinChallenge.exp_cfc_log",
+    "MatrixBernsteinChallenge.expect_eq_integral",
+    "MatrixBernsteinChallenge.lieb",
+    "MatrixBernsteinChallenge.master_tail_max",
+    "MatrixBernsteinChallenge.master_tail_min",
+    "MatrixBernsteinChallenge.master_integral_max",
+    "MatrixBernsteinChallenge.master_integral_min",
+    "MatrixBernsteinChallenge.bernstein_tail",
+    "MatrixBernsteinChallenge.bernstein_integral",
+    "MatrixBernsteinChallenge.bernstein_tail_real"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

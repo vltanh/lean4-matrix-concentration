@@ -24,6 +24,8 @@ namespace MatrixConcentration
 
 open MeasureTheory Matrix
 
+-- BEGIN SHARED DEFINITIONS: eigenvalues
+
 /-- The largest eigenvalue of a matrix with real spectrum: the supremum of its real spectrum. It is
 `0` when the spectrum is empty, which happens for a Hermitian matrix only in dimension `0`. -/
 noncomputable def lambdaMax {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
@@ -36,21 +38,31 @@ noncomputable def lambdaMin {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [Decidabl
     (A : Matrix n n 𝕜) : ℝ :=
   sInf (spectrum ℝ A)
 
+-- END SHARED DEFINITIONS: eigenvalues
+
 /-- The relative entropy of positive definite matrices, `D(A; H) = tr (A (log A - log H) - (A - H))`
 (Tropp 2015, Definition 8.1.2). The trace is real. -/
 noncomputable def relativeEntropy {n : Type*} [Fintype n] [DecidableEq n] (A H : Matrix n n ℂ) :
     ℝ :=
   (trace (A * (cfc Real.log A - cfc Real.log H) - (A - H))).re
 
+-- BEGIN SHARED DEFINITIONS: expectation
+
 /-- The expectation of a random matrix, entry by entry. -/
 noncomputable def expect {Ω 𝕜 m n : Type*} [RCLike 𝕜] [MeasurableSpace Ω] (μ : Measure Ω)
     (X : Ω → Matrix m n 𝕜) : Matrix m n 𝕜 :=
   Matrix.of fun i j => ∫ ω, X ω i j ∂μ
+
+-- END SHARED DEFINITIONS: expectation
+
+-- BEGIN SHARED DEFINITIONS: restriction
 
 open Classical in
 /-- The matrix `M` with the rows and the columns outside `S` replaced by zero. -/
 noncomputable def restrict {𝕜 n : Type*} [Zero 𝕜] (S : Finset n) (M : Matrix n n 𝕜) :
     Matrix n n 𝕜 :=
   Matrix.of fun i j => if i ∈ S ∧ j ∈ S then M i j else 0
+
+-- END SHARED DEFINITIONS: restriction
 
 end MatrixConcentration

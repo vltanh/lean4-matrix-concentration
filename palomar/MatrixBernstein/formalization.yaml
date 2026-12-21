@@ -1,0 +1,307 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Lieb's concavity theorem and the matrix Bernstein inequality, in Lean"
+  description: >-
+    Lean 4 proofs, from Mathlib alone, of three results of J. A. Tropp's "An Introduction to Matrix
+    Concentration Inequalities": Lieb's theorem, that A -> tr exp(H + log A) is concave on the
+    positive definite matrices for every Hermitian H; the master bounds of the matrix Laplace
+    transform method, which bound the tails and the expectations of the largest and the smallest
+    eigenvalue of a sum of independent random Hermitian matrices X_k by
+    tr exp(sum_k log E exp(theta X_k)); and the matrix Bernstein inequality for independent random
+    Hermitian matrices of dimension d with mean zero and largest eigenvalue at most L,
+    P(lambda_max(sum_k X_k) >= t) <= d exp(-(t^2/2)/(v + L t/3)) and
+    E lambda_max(sum_k X_k) <= (2 v log d)^(1/2) + (L/3) log d, where v = ||sum_k E X_k^2||.
+
+
+    The proof of Lieb's theorem is Tropp's, by the joint convexity of the matrix relative entropy.
+    These results have earlier formalizations in Lean, listed under related_formalizations.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.PR", "math.FA"]
+  msc2020: ["60B20", "60E15", "15A45", "15A42", "47A63", "94A17"]
+
+sources:
+  - title: "An Introduction to Matrix Concentration Inequalities"
+    authors:
+      - "Joel A. Tropp"
+    id: "arXiv:1501.01571v1; Foundations and Trends in Machine Learning 8 (2015), 1-230"
+    type: "book"
+    location: "https://arxiv.org/abs/1501.01571v1"
+    relationship: "formalizes"
+    note: >-
+      Theorem 8.1.1 (Lieb), with its proof in Chapter 8; Theorem 3.6.1 (the master bounds), with the
+      proofs of Sections 3.2 to 3.6; Theorem 6.6.1 (matrix Bernstein, the Hermitian case), with the
+      proof of Section 6.6. The numbers are those of the arXiv version.
+    author_endorsement: "not-contacted"
+  - title: "Convex trace functions and the Wigner-Yanase-Dyson conjecture"
+    authors:
+      - "Elliott H. Lieb"
+    id: "Advances in Mathematics 11 (1973), 267-288"
+    type: "paper"
+    location: "https://doi.org/10.1016/0001-8708(73)90011-X"
+    relationship: "background"
+    note: >-
+      The original source of the concavity theorem (Theorem 6). The proof formalized is the one of
+      Tropp's Chapter 8, not Lieb's.
+    author_endorsement: "not-contacted"
+  - title: "User-friendly tail bounds for sums of random matrices"
+    authors:
+      - "Joel A. Tropp"
+    id: "Foundations of Computational Mathematics 12 (2012), 389-434"
+    type: "paper"
+    location: "https://doi.org/10.1007/s10208-011-9099-z"
+    relationship: "background"
+    note: >-
+      The tail bound of the matrix Bernstein inequality is its Theorem 1.4.
+    author_endorsement: "not-contacted"
+  - title: "Entropy, information and quantum measurements"
+    authors:
+      - "Göran Lindblad"
+    id: "Communications in Mathematical Physics 33 (1973), 305-322"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF01646743"
+    relationship: "background"
+    note: >-
+      The joint convexity of the relative entropy, used for Lieb's theorem. It is proved in the
+      library by Tropp's argument, after Effros.
+    author_endorsement: "not-contacted"
+  - title: "A matrix convexity approach to some celebrated quantum inequalities"
+    authors:
+      - "Edward G. Effros"
+    id: "Proceedings of the National Academy of Sciences 106 (2009), 1006-1008"
+    type: "paper"
+    location: "https://doi.org/10.1073/pnas.0807965106"
+    relationship: "background"
+    note: >-
+      The argument by the matrix perspective, which Tropp's Chapter 8 adapts.
+    author_endorsement: "not-contacted"
+  - title: "Jensen's operator inequality"
+    authors:
+      - "Frank Hansen"
+      - "Gert K. Pedersen"
+    id: "Bulletin of the London Mathematical Society 35 (2003), 553-564"
+    type: "paper"
+    location: "https://doi.org/10.1112/S0024609303002200"
+    relationship: "background"
+    note: >-
+      The operator Jensen inequality, proved in the library as in Tropp's Section 8.5.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/BuxinSu/LearningTheoryFormalizations"
+    relationship: "independent"
+    note: >-
+      Lean 4. The whole of Tropp's monograph: this contains every result of this entry, Lieb's
+      theorem by the same proof, the master bounds, and the Bernstein inequality in the Hermitian
+      and the rectangular case. (Search of 21 December 2026; read as text at commit 4b46bb6, not
+      built. No code of it is used.)
+  - id: "https://github.com/NLA-lib/NLAlib"
+    relationship: "independent"
+    note: >-
+      Lean 4. Lieb's theorem by Tropp's proof, the Laplace transform method, and the Bernstein
+      inequality for Hermitian and rectangular matrices over the real or the complex numbers, tail
+      and expectation, among other matrix concentration inequalities. (Search of 21 December 2026;
+      read as text at commit 8a18425, not built. No code of it is used.)
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      Lean 4 (its library PaperLib). Lieb's theorem and Bernstein inequalities for real symmetric
+      and rectangular matrices, with intrinsic dimension and for sampling without replacement.
+      (Search of 21 December 2026; read as text at commit 7b664f6, not built. No code of it is used.)
+  - id: "https://github.com/LionSR/QICLean"
+    relationship: "independent"
+    note: >-
+      Lean 4. Lieb's theorem and the tail bound of the Bernstein inequality for Hermitian and
+      rectangular complex matrices. (Search of 21 December 2026; read as text at commit 9589aff, not
+      built. No code of it is used.)
+  - id: "https://github.com/Lean-MoDS/StatsMLlib"
+    relationship: "independent"
+    note: >-
+      Lean 4. Lieb's theorem and the two-sided tail bound for real symmetric matrices bounded in
+      norm, after Vershynin's book. (Search of 21 December 2026; read as text at commit edcd310, not
+      built. No code of it is used.)
+  - id: "https://github.com/dududuguo/HighDimProb"
+    relationship: "independent"
+    note: >-
+      Lean 4. Lieb's theorem and the two-sided tail bound for real symmetric matrices bounded in
+      norm. (Search of 21 December 2026; read as text at commit c0cb8d9, not built. No code of it is
+      used.)
+  - id: "https://github.com/allenhaozhu/NTK-Lean"
+    relationship: "independent"
+    note: >-
+      Lean 4, for arXiv:2611.27487. Lieb's theorem and the one-sided tail bound for Hermitian
+      matrices bounded in norm. (Search of 21 December 2026; the statements read in the paper, the
+      code not read. No code of it is used.)
+
+status:
+  scope: >-
+    Formalized (the theorems that Comparator checks): Lieb's concavity theorem for the trace
+    exponential of complex Hermitian matrices; the four master bounds for the extreme eigenvalues of
+    a sum of independent random Hermitian matrices, for each value of the parameter; the tail bound
+    and the bound for the expectation of the matrix Bernstein inequality for Hermitian matrices, and
+    the tail bound for real symmetric ones; and theorems that identify the definitions used (the
+    largest and the smallest eigenvalue, the matrix exponential and logarithm, the expectation).
+
+
+    Not formalized: the Bernstein inequality for rectangular matrices (Theorem 6.1.1), the other
+    matrix concentration inequalities of the book (Chapters 4, 5 and 7), and the identity
+    v = ||E Y^2|| for the sum Y.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.354 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper, version
+        4.8.1, commit 768ec76). For the package of which this entry is a part: one agent for Lieb's
+        theorem, one for the Laplace transform method and the Bernstein inequality, one for the
+        spectral norm of sparse random graphs, one independent reviewer, one that applied the
+        review, and one for the documents and the entries, coordinated by the main session. Lean
+        v4.37.0-rc1, Mathlib v4.37.0-rc1.
+      cost:
+        wall_time: >-
+          21 December 2026; agent time for the package: 10 min (Lieb's theorem), 13 min (Laplace
+          transform method and Bernstein inequality), 8.5 min (sparse random graphs), 7 min
+          (review), 16 min (application of the review), 28 min (documents and entries)
+        spend_usd: "not tracked"
+        hardware: "local machine and API"
+      prompting_notes: >-
+        Instructions: state the theorems of the source in full, follow its proofs, record every
+        deviation, use only Mathlib.
+  spend_usd: "not tracked"
+  notes: >-
+    The AI system wrote the code and the documents. No person has reviewed the statements or the
+    proofs; Lean has checked the proofs. An independent AI agent compared the statements and the
+    proofs of the library with the source.
+
+fidelity:
+  divergences: >-
+    Statements. The random matrices are Hermitian at every point of the probability space and
+    measurable, and the dimension is at least 1. The integrability that the source assumes
+    throughout (Section 2.2.1) is a hypothesis: of the entries of exp(theta X_k), and of X_k for the
+    expectations, in the master bounds; of the entries of X_k and of X_k^2 in the Bernstein
+    inequality, where X_k is bounded only above, so that its square need not be integrable. The
+    master bounds are stated for each theta > 0 or theta < 0, where the source takes the infimum or
+    the supremum over theta. The variance is ||sum_k E X_k^2||; the source also writes it as
+    ||E Y^2||. In the bound for the expectation, L >= 0 is assumed for the empty sum, for which the
+    printed bound fails when L < 0; otherwise the hypotheses imply it. The tail bound for real
+    symmetric matrices is an addition.
+
+
+    Proofs. Those of the source, with these differences. Section 8.7.6 of the source prints
+    phi(A (x) H) = tr(A H) for Hermitian matrices; the linear map that it defines gives tr(A H^T),
+    and (8.7.5) fails for complex matrices, so the second factor is transposed. Jensen's inequality
+    in Corollary 3.4.2 is applied on the closed set of the matrices A >= eps I, to eps I + exp(X),
+    and eps tends to 0, since Mathlib's form of it needs a closed set. In Propositions 3.2.1 and
+    3.2.2 Markov's inequality is applied to the trace of the exponential, and Jensen's inequality to
+    the exponential instead of the logarithm. The formula (8.6.1) for the perspective of commuting
+    matrices is proved by the functional calculus, not by a simultaneous diagonalization. In the
+    bound for the expectation the infimum over theta is computed with theta = s/(1 + s L/3). In the
+    tail bound with v = 0 the parameter of the source, 3/L, is outside its range, and 3/(2L) is used
+    instead. The real case is deduced from the complex one.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 (independent agent)"
+  notes: >-
+    No human review. An independent AI agent compared the statements and the proofs of the library
+    with the source and found no false and no vacuous statement; its remarks on hypotheses, on
+    departures from the proofs of the source and on citations were followed. The statements of this
+    entry are those of the library, with theorems that identify the definitions.
+
+alignment:
+  namespace: "MatrixBernsteinChallenge"
+  statements:
+    - source: "a check of the definition of the largest eigenvalue"
+      lean: "MatrixBernsteinChallenge.isGreatest_lambdaMax"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        It is the greatest of the eigenvalues given by Mathlib's spectral theorem.
+    - source: "a check of the definition of the smallest eigenvalue"
+      lean: "MatrixBernsteinChallenge.isLeast_lambdaMin"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        It is the least of the eigenvalues given by Mathlib's spectral theorem.
+    - source: "a check of the matrix exponential (Tropp, Section 2.1.11)"
+      lean: "MatrixBernsteinChallenge.cfc_exp_eq_exp"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        The functional calculus and the power series define the same exponential.
+    - source: "a check of the matrix logarithm (Tropp, Section 2.1.12)"
+      lean: "MatrixBernsteinChallenge.exp_cfc_log"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        The logarithm of a positive definite matrix A is Hermitian and has the exponential A.
+    - source: "a check of the expectation (Tropp, Section 2.2.4)"
+      lean: "MatrixBernsteinChallenge.expect_eq_integral"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        The expectation, entry by entry, is the Bochner integral.
+    - source: "Tropp 2015, Theorem 8.1.1 (Lieb 1973, Theorem 6)"
+      lean: "MatrixBernsteinChallenge.lieb"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        Concavity of A -> tr exp(H + log A) on the positive definite matrices.
+    - source: "Tropp 2015, Theorem 3.6.1, (3.6.3)"
+      lean: "MatrixBernsteinChallenge.master_tail_max"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        For each theta > 0; the source takes the infimum.
+    - source: "Tropp 2015, Theorem 3.6.1, (3.6.4)"
+      lean: "MatrixBernsteinChallenge.master_tail_min"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        For each theta < 0; the source takes the infimum.
+    - source: "Tropp 2015, Theorem 3.6.1, (3.6.1)"
+      lean: "MatrixBernsteinChallenge.master_integral_max"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        For each theta > 0; the source takes the infimum.
+    - source: "Tropp 2015, Theorem 3.6.1, (3.6.2)"
+      lean: "MatrixBernsteinChallenge.master_integral_min"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        For each theta < 0; the source takes the supremum.
+    - source: "Tropp 2015, Theorem 6.6.1, (6.6.3)"
+      lean: "MatrixBernsteinChallenge.bernstein_tail"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        The integrability of the squares is a hypothesis.
+    - source: "Tropp 2015, Theorem 6.6.1, (6.6.2)"
+      lean: "MatrixBernsteinChallenge.bernstein_integral"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        The integrability of the squares is a hypothesis; L >= 0 is assumed for the empty sum.
+    - source: "a corollary of Tropp 2015, Theorem 6.6.1"
+      lean: "MatrixBernsteinChallenge.bernstein_tail_real"
+      module: "MatrixBernstein.Challenge"
+      status: "proved"
+      note: >-
+        The tail bound for real symmetric matrices.
+
+acknowledgements: >-
+  Mathlib; Lean's Comparator and the NanoDa kernel; Palomar's validation scripts.

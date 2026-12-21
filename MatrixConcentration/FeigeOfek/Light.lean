@@ -29,6 +29,10 @@ for the net counts its points and not the pairs `x, y`; with `5^(2n)` pairs thei
 
 * P. Chin, A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a
   spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
+
+Adapted from `External/FeigeOfek/Light.lean` of lean4-power-of-few
+(https://github.com/vltanh/lean4-power-of-few, commit 9a6a8eda312226a3d573a1419fb8006423b86e6a,
+Apache-2.0).
 -/
 
 @[expose] public section

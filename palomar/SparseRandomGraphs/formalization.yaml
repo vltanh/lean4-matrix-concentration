@@ -1,0 +1,182 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The spectral norm of a sparse random graph (Feige-Ofek), in Lean"
+  description: >-
+    Lean 4 proof, from Mathlib alone, of the bound of Feige and Ofek for the spectral norm of the
+    centred adjacency matrix of a sparse random graph, in the form of Chin, Rao and Vu (2015, Lemma
+    3.3). The graph has n vertices and independent edges, each of probability at most d/n; the
+    probabilities may differ. For every r > 0 and K > 0 there is a constant C such that, for all
+    n >= 2 and d > 0, with probability at least 1 - n^(-r), every set S of vertices whose degrees
+    inside S are at most K d satisfies ||(A - E A)_S|| <= C d^(1/2). In particular this holds for
+    the set of the vertices of degree at most K d.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.PR", "math.CO"]
+  msc2020: ["05C80", "60B20", "05C50", "15B52", "60E15"]
+
+sources:
+  - title: >-
+      Stochastic Block Model and Community Detection in the Sparse Graphs: A spectral algorithm with
+      optimal rate of recovery
+    authors:
+      - "Peter Chin"
+      - "Anup Rao"
+      - "Van Vu"
+    id: "arXiv:1501.05021v2; Proceedings of Machine Learning Research 40 (COLT 2015), 391-423"
+    type: "paper"
+    location: "https://arxiv.org/abs/1501.05021v2"
+    relationship: "formalizes"
+    note: >-
+      Lemma 3.3, with the proof of Appendices A.1 and D. The rest of the paper, on community
+      detection, is not formalized.
+    author_endorsement: "not-contacted"
+  - title: "Spectral techniques applied to sparse random graphs"
+    authors:
+      - "Uriel Feige"
+      - "Eran Ofek"
+    id: "Random Structures & Algorithms 27 (2005), 251-275"
+    type: "paper"
+    location: "https://doi.org/10.1002/rsa.20089"
+    relationship: "background"
+    note: >-
+      The original source of the bound, which Chin, Rao and Vu follow. It was not consulted.
+    author_endorsement: "not-contacted"
+  - title: "On the second eigenvalue of random regular graphs"
+    authors:
+      - "Joel Friedman"
+      - "Jeff Kahn"
+      - "Endre Szemerédi"
+    id: "Proceedings of the 21st Annual ACM Symposium on Theory of Computing (1989), 587-598"
+    type: "paper"
+    location: "https://doi.org/10.1145/73007.73063"
+    relationship: "background"
+    note: >-
+      The origin of the method of light and heavy couples, cited through Chin, Rao and Vu.
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "https://github.com/vltanh/lean4-power-of-few"
+    relationship: "adapts"
+    note: >-
+      Lean 4, by the same maintainer. It has the bound for the whole graph G(n, p) with
+      p n >= c log n; the proof of this entry was ported from it, and extended to edges of different
+      probabilities, sets of vertices of bounded degree and every d > 0.
+
+status:
+  scope: >-
+    Formalized (the theorems that Comparator checks): the bound for all sets of vertices of bounded
+    degree at once, with probability at least 1 - n^(-r); the bound for the graph without its
+    vertices of degree more than K d, which is Lemma 3.3 of Chin, Rao and Vu; and theorems that
+    identify the definitions used (the expectation as the matrix of the edge probabilities, and the
+    restriction of a matrix to a set of vertices).
+
+
+    Not formalized: the bound for the whole graph when d is at least a multiple of log n (Lemma A.1
+    of Chin, Rao and Vu), and the applications to community detection.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.354 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper, version
+        4.8.1, commit 768ec76). For the package of which this entry is a part: one agent for Lieb's
+        theorem, one for the Laplace transform method and the Bernstein inequality, one for the
+        spectral norm of sparse random graphs, one independent reviewer, one that applied the
+        review, and one for the documents and the entries, coordinated by the main session. Lean
+        v4.37.0-rc1, Mathlib v4.37.0-rc1.
+      cost:
+        wall_time: >-
+          21 December 2026; agent time for the package: 10 min (Lieb's theorem), 13 min (Laplace
+          transform method and Bernstein inequality), 8.5 min (sparse random graphs), 7 min
+          (review), 16 min (application of the review), 28 min (documents and entries)
+        spend_usd: "not tracked"
+        hardware: "local machine and API"
+      prompting_notes: >-
+        Instructions: state the theorem of the source in full, follow its proof, record every
+        deviation, use only Mathlib.
+  spend_usd: "not tracked"
+  notes: >-
+    The AI system wrote the code and the documents. No person has reviewed the statements or the
+    proofs; Lean has checked the proofs. An independent AI agent compared the statements and the
+    proofs of the library with the source.
+
+fidelity:
+  divergences: >-
+    Statements. The source has probability 1 - o(1), the constant 20 and the vertices with more than
+    20 sigma^2 n positive entries removed; here d = sigma^2 n, the probability is at least
+    1 - n^(-r) with C depending on r and K, and the bound holds at once for every set of vertices
+    whose degrees inside the set are at most K d. The matrix is A - E A for an adjacency matrix A,
+    which is the matrix M of the source. The graph has at least 2 vertices.
+
+
+    Proofs. That of the source, with these differences. The net consists of grid points and is
+    closed under replacing coordinates by zero, so that a union over the sets S of removed vertices
+    is not needed; the source has a 1/2-net of the sphere with at most 5^n points and a union over
+    the 2^n sets. The light couples are bounded by a direct exponential moment estimate instead of
+    the Bernstein inequality that the source cites, and the Chernoff bound for the edge counts is
+    proved. The bounded degrees are a condition on S, so the part of Lemma A.3 on the degrees is not
+    used.
+
+
+    Corrections of the source, which leave its Lemma 3.3 unchanged. Lemmas A.2 and A.3 are printed
+    with |T| for any two sets S and T; Lemma A.3 needs max(|S|, |T|), as for S the neighbours of a
+    vertex v and T = {v}. Its proof treats the number of edges between S and T as a sum of
+    independent indicators, but an edge inside the intersection counts twice, which costs a factor
+    2. The constant of Lemma A.2 is a sum over the cases, not their maximum, and case 4(b) of its
+    proof needs c_2 >= e. The probability in the bound for the light couples counts one vector of
+    the net, where the union is over pairs.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 (independent agent)"
+  notes: >-
+    No human review. An independent AI agent compared the statements and the proofs of the library
+    with the source and found no false and no vacuous statement; its remarks on hypotheses, on
+    departures from the proofs of the source and on citations were followed. The main theorem of
+    this entry is that of the library; its corollary for the trimmed graph and the theorems that
+    identify the definitions are proved in the entry.
+
+alignment:
+  namespace: "SparseRandomGraphsChallenge"
+  statements:
+    - source: "a check of the expectation"
+      lean: "SparseRandomGraphsChallenge.expect_eq_prob"
+      module: "SparseRandomGraphs.Challenge"
+      status: "proved"
+      note: >-
+        For entries 0 and 1 the expectation is the matrix of the probabilities of the entries 1.
+    - source: "a check of the restriction to a set of vertices"
+      lean: "SparseRandomGraphsChallenge.restrict_eq_mul"
+      module: "SparseRandomGraphs.Challenge"
+      status: "proved"
+      note: >-
+        It is the product D M D with the diagonal matrix D of the indicator of the set.
+    - source: "Chin, Rao and Vu 2015, Lemma 3.3 (Feige and Ofek 2005), for every admissible set"
+      lean: "SparseRandomGraphsChallenge.feigeOfek"
+      module: "SparseRandomGraphs.Challenge"
+      status: "proved"
+      note: >-
+        Stronger than the source: all the sets of vertices with bounded degrees at once, with
+        probability at least 1 - n^(-r).
+    - source: "Chin, Rao and Vu 2015, Lemma 3.3"
+      lean: "SparseRandomGraphsChallenge.feigeOfek_trimmed"
+      module: "SparseRandomGraphs.Challenge"
+      status: "proved"
+      note: >-
+        The graph without the vertices of degree more than K d, where the source has K = 20.
+
+acknowledgements: >-
+  Mathlib; Lean's Comparator and the NanoDa kernel; Palomar's validation scripts.

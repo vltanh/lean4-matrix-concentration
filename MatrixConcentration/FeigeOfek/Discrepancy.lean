@@ -35,6 +35,10 @@ the neighbours of `v`, `e(S, T) / μ(S, T) = √n` and the printed alternative i
 
 * P. Chin, A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a
   spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
+
+Adapted from `External/FeigeOfek/Properties.lean` of lean4-power-of-few
+(https://github.com/vltanh/lean4-power-of-few, commit 9a6a8eda312226a3d573a1419fb8006423b86e6a,
+Apache-2.0).
 -/
 
 @[expose] public section

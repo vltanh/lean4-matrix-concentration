@@ -2,7 +2,7 @@ name = "MatrixConcentration"
 version = "0.1.0"
 keywords = ["math", "probability"]
 description = "Matrix concentration inequalities in Lean 4 with Mathlib"
-defaultTargets = ["MatrixConcentration"]
+defaultTargets = ["MatrixConcentration", "Palomar"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -18,3 +18,13 @@ rev = "v4.37.0-rc1"
 [[lean_lib]]
 name = "MatrixConcentration"
 globs = ["MatrixConcentration.*"]
+
+# The Challenge and the Solution of each Palomar entry, as the modules `MatrixBernstein.Challenge`,
+# `MatrixBernstein.Solution`, ... of the source directory `palomar/`.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+globs = [
+  "MatrixBernstein.+",
+  "SparseRandomGraphs.+",
+]

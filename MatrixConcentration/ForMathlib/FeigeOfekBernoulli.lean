@@ -18,6 +18,10 @@ A family `X : ι → Ω → ℝ` of independent random variables with values in 
   and `eˢ − 1 − s ≤ s²` for `|s| ≤ 1`.
 * `IsBernoulliFamily.measureReal_le_sum_le_exp_mul_log`: Chernoff's bound for the upper tail, in the
   form `P(k ≤ ∑ Xᵢ) ≤ (e m / k)^k` for every `m ≥ ∑ pᵢ`.
+
+Adapted from `Basic/Probability/WeightedBernoulli.lean` and `Basic/Probability/BernoulliFamily.lean`
+of lean4-power-of-few (https://github.com/vltanh/lean4-power-of-few, commit
+9a6a8eda312226a3d573a1419fb8006423b86e6a, Apache-2.0).
 -/
 
 @[expose] public section

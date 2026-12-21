@@ -23,6 +23,10 @@ and give the first alternative of the discrepancy property when `max(|S_i|, |T_j
   spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
 * U. Feige and E. Ofek, *Spectral techniques applied to sparse random graphs*, Random Structures &
   Algorithms 27 (2005), 251-275.
+
+Adapted from `External/FeigeOfek/Heavy.lean` of lean4-power-of-few
+(https://github.com/vltanh/lean4-power-of-few, commit 9a6a8eda312226a3d573a1419fb8006423b86e6a,
+Apache-2.0).
 -/
 
 @[expose] public section

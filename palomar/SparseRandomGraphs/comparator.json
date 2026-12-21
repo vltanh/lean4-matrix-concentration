@@ -1,0 +1,13 @@
+{
+  "challenge_module": "SparseRandomGraphs.Challenge",
+  "solution_module": "SparseRandomGraphs.Solution",
+  "theorem_names": [
+    "SparseRandomGraphsChallenge.expect_eq_prob",
+    "SparseRandomGraphsChallenge.restrict_eq_mul",
+    "SparseRandomGraphsChallenge.feigeOfek",
+    "SparseRandomGraphsChallenge.feigeOfek_trimmed"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
