@@ -265,9 +265,11 @@ for `tr (K* A^s K B^(1−s))`, with the operator convexity of powers left as `so
 [leanprover-community/physlib](https://github.com/leanprover-community/physlib) (the Lieb–Ando trace
 inequalities and data processing). Nothing on these results was found in Isabelle or Rocq.
 
-For the bound of Feige and Ofek, the only other formalization found is
-[lean4-power-of-few](https://github.com/vltanh/lean4-power-of-few), for the whole graph `G(n, p)` with
-`pn ≥ c log n`; the proof here was ported from it. No entry of the Palomar registry on these results
+For the bound of Feige and Ofek, [lean4-power-of-few](https://github.com/vltanh/lean4-power-of-few) has
+it for the whole graph `G(n, p)` with `pn ≥ c log n`; the proof here was ported from it. The library of
+[Formal Papers](https://github.com/google-deepmind/formal-papers) has it for the whole graph, for
+independent entries with means at most `d/n` and `d ≥ c log n`
+(`measureReal_spectralNorm_sub_expected_gt_le`). No entry of the Palomar registry on these results
 was found.
 
 ## Credits

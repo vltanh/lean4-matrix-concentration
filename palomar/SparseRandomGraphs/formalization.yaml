@@ -68,6 +68,12 @@ related_formalizations:
       Lean 4, by the same maintainer. It has the bound for the whole graph G(n, p) with
       p n >= c log n; the proof of this entry was ported from it, and extended to edges of different
       probabilities, sets of vertices of bounded degree and every d > 0.
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      Lean 4. Its library has the bound for the whole graph, for independent entries with means at
+      most d/n and d >= c log n (measureReal_spectralNorm_sub_expected_gt_le). The statement was
+      read, not built. No code of it is used.
 
 status:
   scope: >-
