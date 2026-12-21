@@ -1,10 +1,37 @@
 module
 
+public import MatrixConcentration.Bernstein.Bounds
+public import MatrixConcentration.Bernstein.Cgf
 public import MatrixConcentration.Bernstein.Hermitian
+public import MatrixConcentration.Bernstein.OfReal
 public import MatrixConcentration.Defs
+public import MatrixConcentration.FeigeOfek.Defs
+public import MatrixConcentration.FeigeOfek.Discrepancy
+public import MatrixConcentration.FeigeOfek.Heavy
+public import MatrixConcentration.FeigeOfek.Light
+public import MatrixConcentration.FeigeOfek.SixCases
 public import MatrixConcentration.FeigeOfek.Theorem
+public import MatrixConcentration.ForMathlib.FeigeOfekBernoulli
+public import MatrixConcentration.ForMathlib.FeigeOfekGridNet
+public import MatrixConcentration.ForMathlib.LaplaceExpRemainder
+public import MatrixConcentration.ForMathlib.LaplaceIndependence
+public import MatrixConcentration.ForMathlib.LaplaceMatrixIntegral
+public import MatrixConcentration.ForMathlib.LaplaceTraceFunction
+public import MatrixConcentration.ForMathlib.LiebFunctionalCalculus
+public import MatrixConcentration.ForMathlib.LiebPartialMaximization
+public import MatrixConcentration.ForMathlib.LiebUnitaryCompletion
+public import MatrixConcentration.Laplace.Cgf
+public import MatrixConcentration.Laplace.Eigenvalues
+public import MatrixConcentration.Laplace.LambdaMax
 public import MatrixConcentration.Laplace.Master
+public import MatrixConcentration.Laplace.Subadditivity
+public import MatrixConcentration.Laplace.TraceExp
+public import MatrixConcentration.Lieb.Kronecker
+public import MatrixConcentration.Lieb.OperatorConvex
+public import MatrixConcentration.Lieb.OperatorJensen
+public import MatrixConcentration.Lieb.Perspective
 public import MatrixConcentration.Lieb.RelativeEntropy
 public import MatrixConcentration.Lieb.Theorem
+public import MatrixConcentration.Lieb.TraceInequalities
 
 /-! # Matrix concentration inequalities -/
