@@ -19,6 +19,9 @@ and Kronecker products with the identity.
 
 * `Matrix.cfc_mul_eq_mul_cfc`: if `A * X = X * B` then `cfc f A * X = X * cfc f B`.
 * `Matrix.cfc_conjTranspose_mul_mul`: `cfc f (Uᴴ * A * U) = Uᴴ * cfc f A * U` for unitary `U`.
+* `Matrix.IsHermitian.cfc_eq_sum_smul`: `cfc f A = ∑ k, f (λ k) • u k * (u k)ᴴ` for the eigenvalues
+  `λ` and an orthonormal basis `u` of eigenvectors of `A`.
+* `Matrix.PosDef.inv_eq_cfc`: the inverse of a positive definite matrix as a function of the matrix.
 * `Matrix.cfc_fromBlocks_diagonal`: `cfc f` acts on a block diagonal matrix block by block.
 * `Matrix.cfc_transpose`: `cfc f Aᵀ = (cfc f A)ᵀ`.
 * `Matrix.PosDef.cfc_log_kronecker`: `log (A ⊗ H) = log A ⊗ 1 + 1 ⊗ log H` for positive definite
@@ -77,8 +80,8 @@ theorem cfc_mul_eq_mul_cfc {A : Matrix m m 𝕜} {B : Matrix n n 𝕜} (hA : A.I
   obtain ⟨p, h₁, h₂⟩ := exists_polynomial_cfc_eq hA hB f
   rw [h₁, h₂, aeval_mul_eq_mul_aeval h]
 
-/-- The functional calculus commutes with the conjugation by a square matrix `U` with
-`U * Uᴴ = 1`, that is, by a unitary matrix, possibly between two index types. -/
+/-- The functional calculus commutes with the conjugation by an `m × n` matrix `U` with
+`U * Uᴴ = 1` and `Uᴴ * U = 1`, that is, by a unitary matrix, possibly between two index types. -/
 theorem cfc_conjTranspose_mul_mul {A : Matrix m m 𝕜} (hA : A.IsHermitian) {U : Matrix m n 𝕜}
     (hU : U * Uᴴ = 1) (hU' : Uᴴ * U = 1) (f : ℝ → ℝ) :
     cfc f (Uᴴ * A * U) = Uᴴ * cfc f A * U := by
@@ -168,17 +171,39 @@ lemma PosDef.cfc_exp_cfc_log {A : Matrix n n 𝕜} (hA : A.PosDef) :
   conv_rhs => rw [← cfc_id' ℝ A hA.1.isSelfAdjoint]
   exact cfc_congr fun x hx => Real.exp_log (hA.pos_of_mem_spectrum hx)
 
+/-- The inverse of a positive definite matrix as a function of the matrix. -/
+lemma PosDef.inv_eq_cfc {A : Matrix n n 𝕜} (hA : A.PosDef) :
+    A⁻¹ = cfc (fun x : ℝ => x⁻¹) A := by
+  have hcont := continuousOn_spectrum_real A
+  refine inv_eq_right_inv ?_
+  nth_rw 1 [← cfc_id' ℝ A hA.1.isSelfAdjoint]
+  rw [← cfc_mul (fun x : ℝ => x) (fun x : ℝ => x⁻¹) A (hcont _) (hcont _),
+    ← cfc_one ℝ A hA.1.isSelfAdjoint]
+  exact cfc_congr fun x hx => mul_inv_cancel₀ (hA.pos_of_mem_spectrum hx).ne'
+
+omit [Fintype n] in
+/-- The matrix `A + u I` is positive definite for a positive definite matrix `A` and `u ≥ 0`. -/
+lemma PosDef.add_smul_one {A : Matrix n n 𝕜} (hA : A.PosDef) {u : ℝ} (hu : 0 ≤ u) :
+    (A + u • (1 : Matrix n n 𝕜)).PosDef :=
+  hA.add_posSemidef (PosSemidef.one.smul hu)
+
+/-- The matrix `(A + u I)⁻¹` as a function of the positive definite matrix `A`, for `u ≥ 0`. -/
+lemma PosDef.inv_add_smul_one {A : Matrix n n 𝕜} (hA : A.PosDef) {u : ℝ} (hu : 0 ≤ u) :
+    (A + u • (1 : Matrix n n 𝕜))⁻¹ = cfc (fun a : ℝ => (a + u)⁻¹) A := by
+  have hcont := continuousOn_spectrum_real A
+  have h : A + u • (1 : Matrix n n 𝕜) = cfc (fun a : ℝ => a + u) A := by
+    rw [cfc_add_const u (fun a => a) A (hcont _) hA.1.isSelfAdjoint,
+      cfc_id' ℝ A hA.1.isSelfAdjoint, Algebra.algebraMap_eq_smul_one]
+  refine inv_eq_right_inv ?_
+  rw [h, ← cfc_mul _ _ A (hcont _) (hcont _), ← cfc_one ℝ A hA.1.isSelfAdjoint]
+  exact cfc_congr fun a ha => mul_inv_cancel₀
+    (add_pos_of_pos_of_nonneg (hA.pos_of_mem_spectrum ha) hu).ne'
+
 /-- The logarithm of the inverse of a positive definite matrix. -/
 lemma PosDef.cfc_log_inv {A : Matrix n n 𝕜} (hA : A.PosDef) :
     cfc Real.log A⁻¹ = -cfc Real.log A := by
   have hcont := continuousOn_spectrum_real A
-  have hinv : A⁻¹ = cfc (fun x : ℝ => x⁻¹) A := by
-    refine inv_eq_right_inv ?_
-    nth_rw 1 [← cfc_id' ℝ A hA.1.isSelfAdjoint]
-    rw [← cfc_mul (fun x : ℝ => x) (fun x : ℝ => x⁻¹) A (hcont _) (hcont _),
-      ← cfc_one ℝ A hA.1.isSelfAdjoint]
-    exact cfc_congr fun x hx => mul_inv_cancel₀ (hA.pos_of_mem_spectrum hx).ne'
-  rw [hinv, ← cfc_comp' Real.log (fun x : ℝ => x⁻¹) A
+  rw [hA.inv_eq_cfc, ← cfc_comp' Real.log (fun x : ℝ => x⁻¹) A
     ((A.finite_real_spectrum.image _).continuousOn _) (hcont _) hA.1.isSelfAdjoint,
     ← cfc_neg Real.log A]
   exact cfc_congr fun x _ => Real.log_inv x
@@ -259,6 +284,20 @@ theorem PosDef.cfc_log_kronecker {A : Matrix m m 𝕜} {H : Matrix n n 𝕜} (hA
   have h := cfc_exp_kronecker_add hM hT
   rw [hA.cfc_exp_cfc_log, hH.cfc_exp_cfc_log] at h
   rw [← h, cfc_log_cfc_exp ((hM.kronecker isHermitian_one).add (isHermitian_one.kronecker hT))]
+
+/-- The functional calculus of a Hermitian matrix in terms of its eigenvalues `λ` and an orthonormal
+basis `u` of eigenvectors: `f(A) = ∑ k, f(λ k) u k (u k)ᴴ`. -/
+theorem IsHermitian.cfc_eq_sum_smul {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : ℝ → ℝ) :
+    cfc f A = ∑ k, f (hA.eigenvalues k) •
+      vecMulVec (hA.eigenvectorBasis k) (star (hA.eigenvectorBasis k).ofLp) := by
+  ext i j
+  rw [hA.cfc_eq, IsHermitian.cfc, Unitary.conjStarAlgAut_apply, Matrix.mul_apply,
+    Matrix.sum_apply]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [mul_diagonal, star_apply, IsHermitian.eigenvectorUnitary_apply,
+    IsHermitian.eigenvectorUnitary_apply, Matrix.smul_apply, vecMulVec_apply,
+    RCLike.real_smul_eq_coe_mul, Pi.star_apply, Function.comp_apply, Function.comp_apply]
+  ring
 
 /-- The trace of the product `f(A) g(H)` for two Hermitian matrices, in terms of their eigenvalues
 `λ`, `μ` and eigenvectors `u`, `v`: it is `∑ j, ∑ k, f(λ j) g(μ k) |⟪u j, v k⟫|²`. -/

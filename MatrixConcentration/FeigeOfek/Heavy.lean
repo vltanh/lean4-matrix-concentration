@@ -8,14 +8,21 @@ public import MatrixConcentration.FeigeOfek.SixCases
 
 Let `A` be an adjacency matrix with the discrepancy property, and `U` a set of vertices whose
 degrees inside `U` are at most `c₁ d`. For all `x, y` in the unit ball supported in `U`, the heavy
-couples (`|xᵤ y_v| > √d / n`) contribute
-`∑ |xᵤ| A_{uv} |y_v| ≤ 2 (24 + 8 c₁ + 16 c₂ + 64 c₃) √d` (Feige and Ofek 2005, Section 2.2; Chin,
-Rao and Vu 2015, Lemma A.2 and, for the restriction to `U`, the proof of Lemma 3.3). The proof
-groups the coordinates into dyadic blocks `S_i = {u : xᵤ ≠ 0, 2^(i−1) < √n |xᵤ| ≤ 2^i}` (the integer
-`i` is `Int.clog 2 (√n |xᵤ|)`) and `T_j` for `y`, bounds the heavy couples by
+couples (`|xᵤ y_v| > √d / n`) contribute `∑ |xᵤ| A_{uv} |y_v| ≤ 2 (24 + 8 c₁ + 16 c₂ + 64 c₃) √d`
+(Chin, Rao and Vu 2015, Lemma A.2 and, for the restriction to `U`, the proof of Lemma 3.3; they
+describe the proof of Lemma A.2 as essentially that of Feige and Ofek 2005). The proof groups the
+coordinates into dyadic blocks `S_i = {u : xᵤ ≠ 0, 2^(i−1) < √n |xᵤ| ≤ 2^i}` (the integer `i` is
+`Int.clog 2 (√n |xᵤ|)`) and `T_j` for `y`, bounds the heavy couples by
 `∑_{2^(i+j) > √d} e(S_i, T_j) 2^(i+j) / n`, and applies the six cases (`sum_blocks_le`). The blocks
 are subsets of `U`, so bounded degrees inside `U` bound `e(S_i, T_j)` by `c₁ d min(|S_i|, |T_j|)`,
 and give the first alternative of the discrepancy property when `max(|S_i|, |T_j|) > n / e`.
+
+## References
+
+* P. Chin, A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a
+  spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
+* U. Feige and E. Ofek, *Spectral techniques applied to sparse random graphs*, Random Structures &
+  Algorithms 27 (2005), 251-275.
 -/
 
 @[expose] public section
@@ -219,8 +226,10 @@ private lemma discrepancy_of_subset {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (
 `c₁ d` and the discrepancy property holds with `c₂ ≥ e`, `c₂ ≥ e c₁` and `c₃ ≥ 0`, then for all
 `x, y` supported in `U` with `∑ xᵤ² ≤ 1` and `∑ y_v² ≤ 1`,
 `∑_{|xᵤ y_v| > √d/n} |xᵤ| A_{uv} |y_v| ≤ 2 (24 + 8 c₁ + 16 c₂ + 64 c₃) √d`. The constant is a sum,
-where Lemma A.2 has a maximum: a couple falls into one of the six cases, but the couples together
-may fall into all of them. -/
+where Lemma A.2 has the maximum of `16`, `8 c₁`, `32 c₂` and `32 c₃`: its proof bounds the couples
+of each of the six cases, and the couples together may fall into all of them. The hypothesis
+`c₂ ≥ e`, which Lemma A.2 does not state, is needed in case 4(b) of its proof, and `c₂ ≥ e c₁` gives
+the first alternative of the discrepancy property for sets with more than `n / e` elements. -/
 theorem heavySum_le {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsAdjMatrix)
     {d c₁ c₂ c₃ : ℝ} (hn : 0 < n) (hd : 0 < d) (hc₁ : 0 ≤ c₁) (hc₂ : Real.exp 1 ≤ c₂)
     (hc₁₂ : Real.exp 1 * c₁ ≤ c₂) (hc₃ : 0 ≤ c₃) (hdisc : Discrepancy A d c₂ c₃)

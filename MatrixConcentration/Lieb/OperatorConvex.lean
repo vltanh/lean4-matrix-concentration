@@ -3,18 +3,22 @@ module
 public import MatrixConcentration.ForMathlib.LiebFunctionalCalculus
 
 /-!
-# Operator convex functions
+# Operator monotone and operator convex functions
 
-A function `f` on an interval `I` is operator convex when
-`f(τ A + (1 - τ) H) ≤ τ f(A) + (1 - τ) f(H)` in the semidefinite order for all Hermitian matrices
-`A` and `H` of every size with spectrum in `I` and all `τ ∈ [0, 1]`.
+A function `f` on an interval `I` is operator monotone when `A ≤ H` implies `f(A) ≤ f(H)`, and
+operator convex when `f(τ A + (1 - τ) H) ≤ τ f(A) + (1 - τ) f(H)` for all `τ ∈ [0, 1]`, in the
+semidefinite order, for all Hermitian matrices `A` and `H` of every size with spectrum in `I`.
 
 ## Main statements
 
+* `OperatorMonotoneOn`: the definition (Tropp 2015, Definition 8.4.2).
 * `OperatorConvexOn`: the definition (Tropp 2015, Definition 8.4.5).
 * `OperatorConvexOn.le`: the inequality for matrices indexed by any finite type.
-* `log_operator_concave`: the logarithm is operator concave (Tropp 2015, Proposition 8.4.8).
-* `operatorConvexOn_sub_one_sub_log`: `a ↦ a - 1 - log a` is operator convex on `(0, ∞)`.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section
@@ -23,6 +27,13 @@ namespace MatrixConcentration
 
 open Matrix Set
 open scoped ComplexOrder MatrixOrder
+
+/-- `f` is **operator monotone** on the interval `I` (Tropp 2015, Definition 8.4.2): `A ≤ H`
+implies `f(A) ≤ f(H)` in the semidefinite order for all Hermitian matrices `A` and `H` of the same
+size with spectrum in `I`. -/
+def OperatorMonotoneOn (I : Set ℝ) (f : ℝ → ℝ) : Prop :=
+  ∀ (d : ℕ) (A H : Matrix (Fin d) (Fin d) ℂ), A.IsHermitian → H.IsHermitian →
+    spectrum ℝ A ⊆ I → spectrum ℝ H ⊆ I → A ≤ H → cfc f A ≤ cfc f H
 
 /-- `f` is **operator convex** on the interval `I` (Tropp 2015, Definition 8.4.5): the inequality
 `f(τ A + (1 - τ) H) ≤ τ f(A) + (1 - τ) f(H)` holds in the semidefinite order for all Hermitian
@@ -57,47 +68,13 @@ theorem OperatorConvexOn.le {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvex
   rw [Matrix.le_iff]
   exact (posSemidef_submatrix_equiv e).1 h
 
-/-- **The logarithm is operator concave** (Tropp 2015, Proposition 8.4.8): for positive definite
-matrices `A` and `H` and `τ ∈ [0, 1]`, `τ log A + (1 - τ) log H ≤ log (τ A + (1 - τ) H)`. This is
-the case of matrices of `CFC.concaveOn_log`, the operator concavity of the logarithm in a unital
-C⋆-algebra. -/
-theorem log_operator_concave {A H : Matrix n n ℂ} (hA : A.PosDef) (hH : H.PosDef) {τ : ℝ}
-    (h0 : 0 ≤ τ) (h1 : τ ≤ 1) :
-    τ • cfc Real.log A + (1 - τ) • cfc Real.log H ≤ cfc Real.log (τ • A + (1 - τ) • H) := by
-  open scoped Matrix.Norms.L2Operator in
-  exact (CFC.concaveOn_log (A := Matrix n n ℂ)).2 hA.isStrictlyPositive hH.isStrictlyPositive h0
-    (sub_nonneg.2 h1) (add_sub_cancel τ 1)
+/-- The spectrum of a positive definite matrix is contained in the positive real line. -/
+lemma spectrum_subset_Ioi {A : Matrix n n ℂ} (hA : A.PosDef) : spectrum ℝ A ⊆ Ioi 0 :=
+  fun _ hx => hA.pos_of_mem_spectrum hx
 
 /-- A Hermitian matrix with positive spectrum is positive definite. -/
 lemma posDef_of_spectrum_subset {A : Matrix n n ℂ} (hA : A.IsHermitian)
     (hAI : spectrum ℝ A ⊆ Ioi 0) : A.PosDef :=
   hA.posDef_iff_eigenvalues_pos.2 fun i => hAI (hA.eigenvalues_mem_spectrum_real i)
-
-/-- The function `a ↦ a - 1 - log a` of a positive definite matrix. -/
-lemma cfc_sub_one_sub_log {A : Matrix n n ℂ} (hA : A.IsHermitian) :
-    cfc (fun a : ℝ => a - 1 - Real.log a) A = A - 1 - cfc Real.log A := by
-  have hcont := continuousOn_spectrum_real A
-  rw [cfc_sub (fun a : ℝ => a - 1) Real.log A (hcont _) (hcont _),
-    cfc_sub (fun a : ℝ => a) (fun _ => 1) A (hcont _) (hcont _), cfc_id' ℝ A hA.isSelfAdjoint,
-    cfc_const_one ℝ A hA.isSelfAdjoint]
-
-/-- The function `a ↦ a - 1 - log a` is operator convex on the positive real line: it is the sum of
-an affine function and of the negative logarithm (Tropp 2015, Section 8.8). -/
-theorem operatorConvexOn_sub_one_sub_log :
-    OperatorConvexOn (Ioi 0) fun a => a - 1 - Real.log a := by
-  intro d A H hA hH hAI hHI τ h0 h1
-  have hcomb : (τ • A + (1 - τ) • H).IsHermitian :=
-    (hA.smul (.all τ)).add (hH.smul (.all (1 - τ)))
-  rw [cfc_sub_one_sub_log hA, cfc_sub_one_sub_log hH, cfc_sub_one_sub_log hcomb]
-  have h := log_operator_concave (posDef_of_spectrum_subset hA hAI)
-    (posDef_of_spectrum_subset hH hHI) h0 h1
-  have hone : (1 : Matrix (Fin d) (Fin d) ℂ) = τ • 1 + (1 - τ) • 1 := by
-    rw [← add_smul, add_sub_cancel, one_smul]
-  calc τ • A + (1 - τ) • H - 1 - cfc Real.log (τ • A + (1 - τ) • H)
-      ≤ τ • A + (1 - τ) • H - 1 - (τ • cfc Real.log A + (1 - τ) • cfc Real.log H) :=
-        sub_le_sub_left h _
-    _ = τ • (A - 1 - cfc Real.log A) + (1 - τ) • (H - 1 - cfc Real.log H) := by
-        nth_rw 1 [hone]
-        module
 
 end MatrixConcentration

@@ -19,6 +19,7 @@ public import MatrixConcentration.ForMathlib.LaplaceMatrixIntegral
 public import MatrixConcentration.ForMathlib.LaplaceTraceFunction
 public import MatrixConcentration.ForMathlib.LiebFunctionalCalculus
 public import MatrixConcentration.ForMathlib.LiebPartialMaximization
+public import MatrixConcentration.ForMathlib.LiebSemidefiniteOrder
 public import MatrixConcentration.ForMathlib.LiebUnitaryCompletion
 public import MatrixConcentration.Laplace.Cgf
 public import MatrixConcentration.Laplace.Eigenvalues
@@ -26,11 +27,15 @@ public import MatrixConcentration.Laplace.LambdaMax
 public import MatrixConcentration.Laplace.Master
 public import MatrixConcentration.Laplace.Subadditivity
 public import MatrixConcentration.Laplace.TraceExp
+public import MatrixConcentration.Lieb.Inverse
 public import MatrixConcentration.Lieb.Kronecker
+public import MatrixConcentration.Lieb.LogIntegral
+public import MatrixConcentration.Lieb.Logarithm
 public import MatrixConcentration.Lieb.OperatorConvex
 public import MatrixConcentration.Lieb.OperatorJensen
 public import MatrixConcentration.Lieb.Perspective
 public import MatrixConcentration.Lieb.RelativeEntropy
+public import MatrixConcentration.Lieb.SquareRoot
 public import MatrixConcentration.Lieb.Theorem
 public import MatrixConcentration.Lieb.TraceInequalities
 

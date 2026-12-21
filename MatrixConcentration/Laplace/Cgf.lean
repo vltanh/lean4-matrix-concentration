@@ -12,6 +12,11 @@ inequality for the concave function `A ↦ tr exp (H + log A)` of Lieb's theorem
 closed convex set, while the cone of positive definite matrices is open. The inequality is therefore
 applied to `ε I + exp X` on the closed convex set `{A | ε I ≤ A}`; the left side is increasing in
 `ε`, and the right side is continuous at `ε = 0`.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section

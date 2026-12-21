@@ -6,21 +6,30 @@ public import MatrixConcentration.ForMathlib.FeigeOfekBernoulli
 /-!
 # The spectral norm of a sparse random graph: definitions
 
-U. Feige and E. Ofek, *Spectral techniques applied to sparse random graphs*, Random Structures &
-Algorithms 27 (2005) 251-275, bound the spectrum of a sparse random graph through the bilinear form
-`xᵀ A y` on a net of the unit ball, split into *light* couples `(u, v)`, with `|xᵤ y_v| ≤ √d / n`,
-and *heavy* couples, the others. The proof formalized here follows the presentation of P. Chin,
-A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a spectral
-algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021, Appendices A.1 and D, where
-the edges have arbitrary probabilities at most `d / n`. The light couples are bounded by an
-inequality of Bernstein type and a union bound over the net; the heavy couples by two properties of
-the graph: bounded degrees, and the *discrepancy property* for the edge counts `e(S, T)`.
+The spectrum of a sparse random graph is bounded through the bilinear form `xᵀ A y` on a net of the
+unit ball, split into *light* couples `(u, v)`, with `|xᵤ y_v| ≤ √d / n`, and *heavy* couples, the
+others. The light couples are bounded by an inequality of Bernstein type and a union bound over the
+net; the heavy couples by two properties of the graph: bounded degrees, and the *discrepancy
+property* for the edge counts `e(S, T)`. The argument is that of Chin, Rao and Vu 2015, Appendices
+A.1 and D, where the edges have arbitrary probabilities at most `d / n`; they follow Friedman, Kahn
+and Szemerédi 1989 and Feige and Ofek 2005. The net is another one: it consists of grid points and
+is closed under replacing coordinates by zero, which replaces their union bound over the sets of
+vertices (see `MatrixConcentration.FeigeOfek.Light`).
 
 * `IsSparseRandomGraph μ A q`: the random matrix `A` is the adjacency matrix of a random graph with
   independent edges, each of probability at most `q`;
 * `edgeCount A S T`: the number `e(S, T)` of edges between two sets of vertices;
 * `Discrepancy A d c₂ c₃`: the discrepancy property for sets with at most `n / e` elements;
 * `lightSum`, `heavySum`: the light and the heavy couples of a bilinear form.
+
+## References
+
+* P. Chin, A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a
+  spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
+* U. Feige and E. Ofek, *Spectral techniques applied to sparse random graphs*, Random Structures &
+  Algorithms 27 (2005), 251-275.
+* J. Friedman, J. Kahn and E. Szemerédi, *On the second eigenvalue of random regular graphs*, STOC
+  1989, 587-598.
 -/
 
 @[expose] public section
@@ -130,7 +139,8 @@ def edgeCount (A : Matrix (Fin n) (Fin n) ℝ) (S T : Finset (Fin n)) : ℝ :=
 
 /-- The discrepancy property with constants `c₂, c₃` and expected degree `d`: for all sets `S, T`
 of vertices with `m = max(|S|, |T|) ≤ n / e`, and with `μ(S, T) = |S| |T| d / n`, either
-`e(S, T) ≤ c₂ μ(S, T)` or `e(S, T) log(e(S, T) / μ(S, T)) ≤ c₃ m log(n / m)`. For larger sets the
+`e(S, T) ≤ c₂ μ(S, T)` or `e(S, T) log(e(S, T) / μ(S, T)) ≤ c₃ m log(n / m)` (Chin, Rao and Vu
+2015, (1.1) and (1.2), where the second alternative has `|T|` in place of `m`). For larger sets the
 first alternative follows from bounded degrees. -/
 def Discrepancy (A : Matrix (Fin n) (Fin n) ℝ) (d c₂ c₃ : ℝ) : Prop :=
   ∀ S T : Finset (Fin n), Real.exp 1 * max (S.card : ℝ) T.card ≤ n →

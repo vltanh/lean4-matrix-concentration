@@ -12,8 +12,12 @@ public import MatrixConcentration.ForMathlib.LaplaceMatrixIntegral
   continuous function `A ↦ tr (NormedSpace.exp A)`;
 * the expectation of a random matrix is its Bochner integral for the operator norm, it preserves
   the semidefinite order, and the expectation of a random positive definite matrix is positive
-  definite;
-* `integral_trace_exp_add_le`: `E tr exp (H + X) ≤ tr exp (H + log E exp X)`.
+  definite.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section
@@ -26,11 +30,6 @@ open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 variable {Ω n : Type*} [Fintype n] [DecidableEq n] {A B H : Matrix n n ℂ}
 
 /-! ### The trace exponential -/
-
-/-- The logarithm is operator monotone (Tropp 2015, (2.1.18), recalled there from Section 8.4.4;
-this is `CFC.log_le_log` in Mathlib). -/
-theorem cfc_log_le_cfc_log (hA : A.PosDef) (h : A ≤ B) : cfc Real.log A ≤ cfc Real.log B :=
-  CFC.log_le_log h hA.isStrictlyPositive
 
 /-- The trace exponential of a Hermitian matrix is the trace of its exponential series. -/
 theorem trace_exp_eq (hA : A.IsHermitian) :
@@ -58,7 +57,8 @@ theorem trace_exp_pos [Nonempty n] (hA : A.IsHermitian) : 0 < (trace (cfc Real.e
 Example 8.3.4). -/
 theorem trace_exp_mono (hA : A.IsHermitian) (hB : B.IsHermitian) (h : A ≤ B) :
     (trace (cfc Real.exp A)).re ≤ (trace (cfc Real.exp B)).re :=
-  hA.re_trace_cfc_le_re_trace_cfc hB h Real.exp_monotone
+  hA.re_trace_cfc_le_re_trace_cfc hB h (Set.subset_univ _) (Set.subset_univ _)
+    (Real.exp_monotone.monotoneOn _)
 
 /-- A real multiple of the identity matrix is Hermitian. -/
 theorem isHermitian_algebraMap (c : ℝ) : (algebraMap ℝ (Matrix n n ℂ) c).IsHermitian :=

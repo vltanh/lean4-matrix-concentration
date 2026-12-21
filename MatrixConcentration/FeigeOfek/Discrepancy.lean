@@ -7,22 +7,34 @@ public import MatrixConcentration.FeigeOfek.Defs
 
 Let `A` be the adjacency matrix of a random graph on `n` vertices with independent edges of
 probabilities at most `d / n`. For every `a > 0`, with probability at least `1 − n^(−(a + 1))` the
-discrepancy property holds with `c₂ = 4e²`, or any larger constant, and `c₃ = 4(a + 9)`
-(Feige and Ofek 2005, Section 2.2; Chin, Rao and Vu 2015, Lemma A.3).
+discrepancy property holds with `c₂ = 4e²`, or any larger constant, and `c₃ = 4(a + 9)`. This is the
+discrepancy half of Lemma A.3 of Chin, Rao and Vu 2015. The lemma also bounds the maximum degree by
+`20 d`, which is not proved here: in `feigeOfek` the bound for the degrees is a condition on the set
+of vertices.
 
 For nonempty sets `S, T` with `m = max(|S|, |T|) ≤ n / e` and `μ = |S| |T| d / n`:
 
 * `e(S, T)` is at most twice a sum of at most `|S| |T|` independent indicators of edges, of mean at
   most `μ`, so `P(e(S, T) ≥ k) ≤ (2eμ / k)^(k/2)`
-  (`IsBernoulliFamily.measureReal_le_sum_le_exp_mul_log`);
+  (`IsBernoulliFamily.measureReal_le_sum_le_exp_mul_log`). The factor `2` is there because an edge
+  with both ends in `S ∩ T` counts twice in `e(S, T)`: when `S` and `T` have two common vertices,
+  `e(S, T)` is not a sum of independent indicators, to which the printed proof applies Chernoff's
+  bound;
 * let `k*` be the least natural number that violates both alternatives; then `k* / μ > c₂ ≥ 4e²`,
   so `(2eμ / k*)^(k*/2) ≤ exp(−(k*/4) log(k* / μ)) ≤ exp(−(c₃/4) m log(n / m))`;
 * the number of pairs of sets of sizes `s, t ≤ m` is at most `(en / m)^(2m) ≤ exp(4 m log(n / m))`,
   and `m log(n / m) ≥ log n`, so the union bound over the sets, grouped by their sizes, gives
   `(n + 1)² n^(−(c₃/4 − 4)) ≤ n^(−(a + 1))`.
 
-The second alternative has `m = max(|S|, |T|)`, for which the union bound over the pairs `(S, T)`
-holds, while Lemma A.3 writes `|T|` with `|S| ≤ |T|` understood.
+The second alternative has `m = max(|S|, |T|)`. Lemma A.3 is printed with `|T|` for any two sets
+`S, T`, and it needs `|S| ≤ |T|`: for edges of probability `n^(−1/2)`, `T = {v}` and `S` the set of
+the neighbours of `v`, `e(S, T) / μ(S, T) = √n` and the printed alternative is `|S| ≤ 2 c₃`, while
+`|S|` is about `√n`.
+
+## References
+
+* P. Chin, A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a
+  spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
 -/
 
 @[expose] public section
@@ -130,7 +142,8 @@ variable {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   {A : Ω → Matrix (Fin n) (Fin n) ℝ}
 
 /-- `e(S, T)` is at most twice a sum of at most `|S| |T|` entries above the diagonal: those of the
-pairs with one end in `S` and the other in `T`. -/
+pairs with one end in `S` and the other in `T`. A pair with both ends in `S ∩ T` counts twice in
+`e(S, T)`. -/
 private lemma exists_pairs (S T : Finset (Fin n)) :
     ∃ P : Finset (UpperPair n), (P.card : ℝ) ≤ S.card * T.card ∧
       ∀ M : Matrix (Fin n) (Fin n) ℝ, M.IsAdjMatrix →
@@ -295,9 +308,10 @@ private lemma term_le {n : ℕ} {a : ℝ} (ha : 0 < a) (hn : 2 ≤ n) (s t : ℕ
   · rw [mul_zero, mul_zero]
     positivity
 
-/-- **Discrepancy** (Chin, Rao and Vu 2015, Lemma A.3). In a random graph on `n ≥ 2` vertices with
-independent edges of probabilities at most `d / n`, the discrepancy property with constants
-`c₂ ≥ 4e²` and `c₃ = 4(a + 9)` fails with probability at most `n^(−(a + 1))`. -/
+/-- **Discrepancy** (Chin, Rao and Vu 2015, Lemma A.3, the part on the edge counts). In a random
+graph on `n ≥ 2` vertices with independent edges of probabilities at most `d / n`, the discrepancy
+property with constants `c₂ ≥ 4e²` and `c₃ = 4(a + 9)` fails with probability at most
+`n^(−(a + 1))`. -/
 theorem measureReal_not_discrepancy_le {d c₂ a : ℝ} (hn : 2 ≤ n) (hd : 0 < d) (ha : 0 < a)
     (hc₂ : 4 * Real.exp 1 ^ 2 ≤ c₂) (hA : IsSparseRandomGraph μ A (d / n)) :
     μ.real {ω | ¬ Discrepancy (A ω) d c₂ (4 * (a + 9))} ≤ (n : ℝ) ^ (-(a + 1)) := by

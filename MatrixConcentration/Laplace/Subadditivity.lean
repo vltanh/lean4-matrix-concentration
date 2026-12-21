@@ -10,7 +10,13 @@ public import MatrixConcentration.ForMathlib.LaplaceIndependence
 matrices `X k`, `E tr exp (H + ∑ X k) ≤ tr exp (H + ∑ log E exp (X k))`. The proof integrates over
 one matrix at a time, starting with the last one, and applies `integral_trace_exp_add_le` to it with
 the other terms held fixed. The expectation is a Lebesgue integral of a nonnegative function, so
-that the integrability of `tr exp (H + ∑ X k)` is a consequence, not a hypothesis.
+that the integrability of `tr exp (H + ∑ X k)` is a consequence of that of the matrices
+`exp (X k)`.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section

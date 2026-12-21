@@ -15,8 +15,15 @@ The nonnegativity is equivalent to a variational formula for the trace.
 ## Main statements
 
 * `relativeEntropy_nonneg`: Tropp 2015, Proposition 8.1.3.
-* `convexOn_relativeEntropy`: Tropp 2015, Theorem 8.1.4.
+* `convexOn_relativeEntropy`: Tropp 2015, Theorem 8.1.4 (Lindblad 1973).
 * `isGreatest_trace_mul_log`: the variational formula for the trace, Tropp 2015, Lemma 8.1.6.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
+* G. Lindblad, *Entropy, information and quantum measurements*, Communications in Mathematical
+  Physics 33 (1973), 305-322.
 -/
 
 @[expose] public section
@@ -60,7 +67,9 @@ theorem relativeEntropy_nonneg {A H : Matrix n n ℂ} (hA : A.PosDef) (hH : H.Po
     trace_mul_comm (cfc Real.log H)] at h ⊢
   linarith
 
-/-- **The matrix relative entropy is jointly convex** (Tropp 2015, Theorem 8.1.4; Lindblad). -/
+/-- **The matrix relative entropy is jointly convex** (Tropp 2015, Theorem 8.1.4; Lindblad 1973).
+The proof is the one of Tropp 2015, Section 8.8, with `Hᵀ` in the place of `H` in the matrix
+perspective (`relativeEntropy_eq_kroneckerForm`). -/
 theorem convexOn_relativeEntropy :
     ConvexOn ℝ {P : Matrix n n ℂ × Matrix n n ℂ | P.1.PosDef ∧ P.2.PosDef}
       (fun P => relativeEntropy P.1 P.2) := by

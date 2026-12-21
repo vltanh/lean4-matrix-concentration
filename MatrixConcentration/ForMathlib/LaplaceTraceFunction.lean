@@ -8,8 +8,14 @@ public import Mathlib
 * `LinearMap.IsSymmetric.eigenvalues_le_eigenvalues`: if `⟪S x, x⟫ ≤ ⟪T x, x⟫` for every `x`, then
   each eigenvalue of `S`, in decreasing order, is at most the corresponding eigenvalue of `T`;
 * `Matrix.IsHermitian.eigenvalues₀_le_eigenvalues₀`: the same for Hermitian matrices `A ≤ B`;
-* `Matrix.IsHermitian.re_trace_cfc_le_re_trace_cfc`: the trace function of a monotone function is
-  monotone for the semidefinite order.
+* `Matrix.IsHermitian.re_trace_cfc_le_re_trace_cfc`: the trace function of a function that is
+  monotone on a set `I` is monotone for the semidefinite order, on the matrices with spectrum in
+  `I`.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section
@@ -127,11 +133,13 @@ theorem re_trace_cfc_eq_sum (hA : A.IsHermitian) (f : ℝ → ℝ) :
     re (trace (cfc f A)) = ∑ i, f (hA.eigenvalues i) := by
   simp [hA.trace_cfc_eq_sum f]
 
-/-- **Monotone trace functions** (Tropp 2015, Proposition 8.3.3): if `f` is increasing and `A ≤ B`,
-then `tr f(A) ≤ tr f(B)`. -/
+/-- **Monotone trace functions** (Tropp 2015, Proposition 8.3.3): if `f` is increasing on `I`, and
+`A ≤ B` are Hermitian matrices with spectrum in `I`, then `tr f(A) ≤ tr f(B)`. -/
 theorem re_trace_cfc_le_re_trace_cfc (hA : A.IsHermitian) (hB : B.IsHermitian) (h : A ≤ B)
-    {f : ℝ → ℝ} (hf : Monotone f) : re (trace (cfc f A)) ≤ re (trace (cfc f B)) := by
+    {I : Set ℝ} (hAI : spectrum ℝ A ⊆ I) (hBI : spectrum ℝ B ⊆ I) {f : ℝ → ℝ}
+    (hf : MonotoneOn f I) : re (trace (cfc f A)) ≤ re (trace (cfc f B)) := by
   rw [hA.re_trace_cfc_eq_sum, hB.re_trace_cfc_eq_sum]
-  exact Finset.sum_le_sum fun i _ => hf (hA.eigenvalues_le_eigenvalues hB h i)
+  exact Finset.sum_le_sum fun i _ => hf (hAI (hA.eigenvalues_mem_spectrum_real i))
+    (hBI (hB.eigenvalues_mem_spectrum_real i)) (hA.eigenvalues_le_eigenvalues hB h i)
 
 end Matrix.IsHermitian

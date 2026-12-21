@@ -8,7 +8,14 @@ public import MatrixConcentration.ForMathlib.LaplaceExpRemainder
 
 Lemma 6.6.2 of Tropp 2015: a random Hermitian matrix `X` with mean zero and `λ_max(X) ≤ L` satisfies
 `E exp (θ X) ≤ exp (g(θ) E X²)` and `log E exp (θ X) ≤ g(θ) E X²`, where
-`g(θ) = (θ²/2) / (1 - θ L / 3)`, for `θ > 0` with `θ L < 3`.
+`g(θ) = (θ²/2) / (1 - θ L / 3)`, for `θ > 0` with `θ L < 3`. The integrability of `X²` is a
+hypothesis: `X` is bounded only above, so it does not follow from the other ones. Tropp assumes in
+Section 2.2.1 that the random variables are regular enough for the expectations that he takes.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section
@@ -103,8 +110,9 @@ theorem nonneg_of_expect_eq_zero [Nonempty n] (hherm : ∀ ω, (X ω).IsHermitia
   have h0 : (0 : ℝ) ∈ spectrum ℝ (0 : Matrix n n ℂ) := by simp
   exact (le_lambdaMax_of_mem_spectrum h0).trans h
 
-/-- `E exp (θ X) ≤ I + g(θ) E X²` for a random Hermitian matrix `X` with mean zero and
-`λ_max(X) ≤ L`. -/
+/-- If `X` is a random Hermitian matrix such that the entries of `X` and of `X²` are integrable,
+`E X = 0` and `λ_max(X) ≤ L` almost surely, and if `θ > 0` and `θ L < 3`, then
+`E exp (θ X) ≤ I + g(θ) E X²` with `g(θ) = (θ²/2) / (1 - θ L / 3)`. -/
 theorem expect_cfc_exp_smul_le_one_add [Nonempty n] (hmeas : Measurable X)
     (hherm : ∀ ω, (X ω).IsHermitian) (hint : ∀ i j, Integrable (fun ω => X ω i j) μ)
     (hint2 : ∀ i j, Integrable (fun ω => (X ω * X ω) i j) μ) (hmean : expect μ X = 0)
@@ -127,7 +135,10 @@ theorem expect_cfc_exp_smul_le_one_add [Nonempty n] (hmeas : Measurable X)
   rw [integral_add h1 h3, integral_add (integrable_const _) h2, integral_smul, integral_smul, hm]
   simp
 
-/-- **Matrix Bernstein, bound for the moment generating function** (Tropp 2015, Lemma 6.6.2). -/
+/-- **Matrix Bernstein, bound for the moment generating function** (Tropp 2015, Lemma 6.6.2): if `X`
+is a random Hermitian matrix such that the entries of `X` and of `X²` are integrable, `E X = 0` and
+`λ_max(X) ≤ L` almost surely, and if `θ > 0` and `θ L < 3`, then `E exp (θ X) ≤ exp (g(θ) E X²)`
+with `g(θ) = (θ²/2) / (1 - θ L / 3)`. -/
 theorem expect_cfc_exp_smul_le [Nonempty n] (hmeas : Measurable X)
     (hherm : ∀ ω, (X ω).IsHermitian) (hint : ∀ i j, Integrable (fun ω => X ω i j) μ)
     (hint2 : ∀ i j, Integrable (fun ω => (X ω * X ω) i j) μ) (hmean : expect μ X = 0)
@@ -142,7 +153,10 @@ theorem expect_cfc_exp_smul_le [Nonempty n] (hmeas : Measurable X)
     _ ≤ cfc Real.exp B :=
         cfc_mono (fun x _ => by linarith [Real.add_one_le_exp x]) (by fun_prop) (by fun_prop)
 
-/-- **Matrix Bernstein, bound for the cumulant generating function** (Tropp 2015, Lemma 6.6.2). -/
+/-- **Matrix Bernstein, bound for the cumulant generating function** (Tropp 2015, Lemma 6.6.2): if
+`X` is a random Hermitian matrix such that the entries of `X` and of `X²` are integrable, `E X = 0`
+and `λ_max(X) ≤ L` almost surely, and if `θ > 0` and `θ L < 3`, then
+`log E exp (θ X) ≤ g(θ) E X²` with `g(θ) = (θ²/2) / (1 - θ L / 3)`. -/
 theorem cfc_log_expect_cfc_exp_smul_le [Nonempty n] (hmeas : Measurable X)
     (hherm : ∀ ω, (X ω).IsHermitian) (hint : ∀ i j, Integrable (fun ω => X ω i j) μ)
     (hint2 : ∀ i j, Integrable (fun ω => (X ω * X ω) i j) μ) (hmean : expect μ X = 0)

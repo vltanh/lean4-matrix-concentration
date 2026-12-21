@@ -14,8 +14,21 @@ independent centred variables, with `a_{uv} = xᵤ y_v [(u, v) light] + x_v yᵤ
 `IsBernoulliFamily.measureReal_le_sum_mul_sub_le`, with `θ = n / (2√d)`, gives
 `P(|light| > (2b + 19) √d) ≤ 2 e^(−(b + 9) n)`, and the net of the unit ball has at most
 `(33 e)ⁿ ≤ e^(4.5 n)` points, so a union bound over the pairs of points of the net gives
-`measureReal_lightSum_gt_le` (Feige and Ofek 2005, Section 2.2; Chin, Rao and Vu 2015, the light
-couples in the proof of Lemma A.1).
+`measureReal_lightSum_gt_le`.
+
+The bound for one pair `x, y` is that of the proof of Lemma A.1 of Chin, Rao and Vu 2015. The net
+consists of points of a grid and is closed under replacing coordinates by zero
+(`EuclideanSpace.gridNet`, `EuclideanSpace.ite_mem_gridNet`), so the union bound over its pairs
+serves the restrictions of the matrix to all sets of vertices at once. Chin, Rao and Vu take a
+`1/2`-net of the unit sphere with at most `5ⁿ` points and, in the proof of Lemma 3.3, a further
+union bound over the at most `2ⁿ` sets of vertices. The probability `1 − exp(−3n)` that they state
+for the net counts its points and not the pairs `x, y`; with `5^(2n)` pairs their estimate gives
+`1 − 2 exp(−1.4 n)`, and `1 − 2 exp(−0.7 n)` after the union over the sets.
+
+## References
+
+* P. Chin, A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a
+  spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
 -/
 
 @[expose] public section
@@ -208,7 +221,8 @@ private lemma net_card_sq_le (n : ℕ) :
     _ ≤ Real.exp 9 ^ n := pow_le_pow_left₀ (by positivity) h1 n
     _ = Real.exp (9 * n) := by rw [← Real.exp_natCast_mul, mul_comm]
 
-/-- **The light couples.** In a random graph with independent edges of probabilities at most
+/-- **The light couples** (Chin, Rao and Vu 2015, the proof of Lemma A.1, for the net
+`EuclideanSpace.gridNet`). In a random graph with independent edges of probabilities at most
 `d / n`, with probability at least `1 − 2 e^(−b n)` every pair `x, y` of points of the net satisfies
 `|∑_{light} xᵤ (A − E A)_{uv} y_v| ≤ (2b + 19) √d`. -/
 theorem measureReal_lightSum_gt_le {d : ℝ} (hn : 1 ≤ n) (hd : 0 < d) (b : ℝ)

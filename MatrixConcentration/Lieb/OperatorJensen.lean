@@ -8,9 +8,16 @@ public import MatrixConcentration.ForMathlib.LiebUnitaryCompletion
 
 An operator convex function satisfies `f(K₁ᴴ A₁ K₁ + K₂ᴴ A₂ K₂) ≤ K₁ᴴ f(A₁) K₁ + K₂ᴴ f(A₂) K₂` for
 every decomposition of the identity `K₁ᴴ K₁ + K₂ᴴ K₂ = 1` (Tropp 2015, Theorem 8.5.2; Hansen and
-Pedersen). The matrix convex combination is the `(1, 1)` block of a unitary conjugate of the block
-diagonal matrix of `A₁` and `A₂`, and the restriction to the diagonal blocks is an average of two
-unitary conjugations.
+Pedersen 2003). The matrix convex combination is the `(1, 1)` block of a unitary conjugate of the
+block diagonal matrix of `A₁` and `A₂`, and the restriction to the diagonal blocks is an average of
+two unitary conjugations.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
+* F. Hansen and G. K. Pedersen, *Jensen's operator inequality*, Bulletin of the London Mathematical
+  Society 35 (2003), 553-564.
 -/
 
 @[expose] public section

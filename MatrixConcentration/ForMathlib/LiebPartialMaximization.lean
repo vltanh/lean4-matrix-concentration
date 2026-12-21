@@ -7,7 +7,12 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 # Partial maximization of a concave function
 
 The supremum of a jointly concave function over its first variable is a concave function of the
-second variable.
+second variable (Tropp 2015, Fact 8.1.5).
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section
@@ -15,7 +20,7 @@ second variable.
 open Set
 
 /-- **Partial maximization**: if `f` is concave on `s ×ˢ t` and `g y` is the supremum of `f (x, y)`
-over `x ∈ s` for every `y ∈ t`, then `g` is concave on `t`. -/
+over `x ∈ s` for every `y ∈ t`, then `g` is concave on `t` (Tropp 2015, Fact 8.1.5). -/
 theorem ConcaveOn.of_isLUB_prod {E F : Type*} [AddCommMonoid E] [AddCommMonoid F] [Module ℝ E]
     [Module ℝ F] {s : Set E} {t : Set F} {f : E × F → ℝ} {g : F → ℝ}
     (hf : ConcaveOn ℝ (s ×ˢ t) f) (hs : s.Nonempty)

@@ -1,6 +1,7 @@
 module
 
 public import MatrixConcentration.Lieb.OperatorJensen
+public import MatrixConcentration.Lieb.SquareRoot
 
 /-!
 # The matrix perspective transformation
@@ -15,7 +16,17 @@ the perspective is jointly convex in the semidefinite order.
 * `matrixPerspective_eq_of_commute`: `Ψ_f(A; H) = A f(H A⁻¹)` for commuting `A` and `H`
   (Tropp 2015, equation (8.6.1)).
 * `OperatorConvexOn.matrixPerspective_le`: the perspective of an operator convex function is
-  operator convex (Tropp 2015, Theorem 8.6.2; Effros, Ebadian, Nikoufar and Eshaghi Gordji).
+  operator convex (Tropp 2015, Theorem 8.6.2; Effros 2009; Ebadian, Nikoufar and Eshaghi Gordji
+  2011).
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
+* E. G. Effros, *A matrix convexity approach to some celebrated quantum inequalities*, Proceedings
+  of the National Academy of Sciences 106 (2009), 1006-1008.
+* A. Ebadian, I. Nikoufar and M. Eshaghi Gordji, *Perspectives of matrix convex functions*,
+  Proceedings of the National Academy of Sciences 108 (2011), 7313-7314.
 -/
 
 @[expose] public section
@@ -32,34 +43,10 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 noncomputable def matrixPerspective (f : ℝ → ℝ) (A H : Matrix n n ℂ) : Matrix n n ℂ :=
   CFC.sqrt A * cfc f ((CFC.sqrt A)⁻¹ * H * (CFC.sqrt A)⁻¹) * CFC.sqrt A
 
-/-- The square root of a matrix is Hermitian. -/
-lemma isHermitian_sqrt (A : Matrix n n ℂ) : (CFC.sqrt A).IsHermitian :=
-  (CFC.sqrt_nonneg A).posSemidef.isHermitian
-
-/-- The square root of a positive definite matrix is invertible. -/
-lemma isUnit_det_sqrt {A : Matrix n n ℂ} (hA : A.PosDef) : IsUnit (CFC.sqrt A).det :=
-  (isUnit_iff_isUnit_det _).1 hA.isStrictlyPositive.isUnit_cfcSqrt
-
-/-- The square root of a positive definite matrix squares to the matrix. -/
-lemma sqrt_mul_sqrt {A : Matrix n n ℂ} (hA : A.PosDef) : CFC.sqrt A * CFC.sqrt A = A :=
-  CFC.sqrt_mul_sqrt_self A hA.posSemidef.nonneg
-
-/-- The conjugate `A^{-1/2} H A^{-1/2}` of a positive definite matrix `H` is positive definite. -/
-lemma posDef_sqrt_inv_conj {A H : Matrix n n ℂ} (hA : A.PosDef) (hH : H.PosDef) :
-    ((CFC.sqrt A)⁻¹ * H * (CFC.sqrt A)⁻¹).PosDef := by
-  have hunit : IsUnit (CFC.sqrt A)⁻¹ :=
-    (isUnit_nonsing_inv_iff).2 ((isUnit_iff_isUnit_det _).2 (isUnit_det_sqrt hA))
-  have hherm : ((CFC.sqrt A)⁻¹)ᴴ = (CFC.sqrt A)⁻¹ := (isHermitian_sqrt A).inv
-  have h := hH.conjTranspose_mul_mul_same (B := (CFC.sqrt A)⁻¹)
-    (mulVec_injective_of_isUnit hunit)
-  rwa [hherm] at h
-
-/-- The spectrum of a positive definite matrix is contained in the positive real line. -/
-lemma spectrum_subset_Ioi {A : Matrix n n ℂ} (hA : A.PosDef) : spectrum ℝ A ⊆ Ioi 0 :=
-  fun _ hx => hA.pos_of_mem_spectrum hx
-
 /-- For commuting positive definite matrices `A` and `H`, the matrix perspective is
-`Ψ_f(A; H) = A f(H A⁻¹)` (Tropp 2015, equation (8.6.1)). -/
+`Ψ_f(A; H) = A f(H A⁻¹)` (Tropp 2015, equation (8.6.1)). The square root of `A` and the matrix
+`f(H A⁻¹)` commute because functions of commuting Hermitian matrices commute, where the source
+diagonalizes `A` and `H` simultaneously. -/
 theorem matrixPerspective_eq_of_commute (f : ℝ → ℝ) {A H : Matrix n n ℂ} (hA : A.PosDef)
     (h : Commute A H) : matrixPerspective f A H = A * cfc f (H * A⁻¹) := by
   have hdet := isUnit_det_sqrt hA

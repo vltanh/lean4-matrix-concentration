@@ -9,6 +9,13 @@ public import MatrixConcentration.ForMathlib.LiebPartialMaximization
 The trace exponential `tr exp (H + log A)` is the maximum over positive definite `T` of
 `tr (T H) + tr A - D(T; A)`, which is jointly concave in `(T, A)` because the matrix relative
 entropy is jointly convex. Partial maximization preserves concavity.
+
+## References
+
+* E. H. Lieb, *Convex trace functions and the Wigner-Yanase-Dyson conjecture*, Advances in
+  Mathematics 11 (1973), 267-288.
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section

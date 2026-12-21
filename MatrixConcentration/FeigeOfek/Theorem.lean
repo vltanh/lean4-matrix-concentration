@@ -9,11 +9,9 @@ public import MatrixConcentration.FeigeOfek.Light
 
 `feigeOfek`: the centred adjacency matrix of a random graph on `n` vertices with independent edges
 of probabilities at most `d / n`, restricted to any set `S` of vertices of bounded degrees, has
-spectral norm at most `C √d`, for all such sets at once, with probability at least `1 − n^(−r)`
-(U. Feige and E. Ofek, *Spectral techniques applied to sparse random graphs*, Random Structures &
-Algorithms 27 (2005) 251-275, in the form of P. Chin, A. Rao and V. Vu, *Stochastic block model and
-community detection in sparse graphs: a spectral algorithm with optimal rate of recovery*, COLT
-2015, arXiv:1501.05021, Lemmas A.1 and 3.3). The proof:
+spectral norm at most `C √d`, for all such sets at once, with probability at least `1 − n^(−r)`.
+This is the theorem of Feige and Ofek 2005 in the form of Lemma 3.3 of Chin, Rao and Vu 2015. The
+proof:
 
 * the spectral norm of a matrix is at most twice the largest value of its bilinear form on the net
   of the unit ball (`Matrix.l2_opNorm_le_of_gridNet`). The bilinear form of the restriction to `S`
@@ -26,7 +24,17 @@ community detection in sparse graphs: a spectral algorithm with optimal rate of 
   (`heavySum_mean_le`); the discrepancy property fails with probability at most `n^(−(r + 1))`
   (`measureReal_not_discrepancy_le`).
 
-The two events do not depend on `S`.
+The two events do not depend on `S`. Chin, Rao and Vu take a `1/2`-net of the unit sphere with at
+most `5ⁿ` points, for which `x_S` need not be a point of the net, and bound the light couples by a
+union over the at most `2ⁿ` sets `S`; the net of grid points, closed under replacing coordinates by
+zero, makes that union unnecessary.
+
+## References
+
+* P. Chin, A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a
+  spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
+* U. Feige and E. Ofek, *Spectral techniques applied to sparse random graphs*, Random Structures &
+  Algorithms 27 (2005), 251-275.
 -/
 
 @[expose] public section
@@ -142,12 +150,14 @@ end FeigeOfek
 open FeigeOfek
 
 /-- **Feige and Ofek's theorem**, for a random graph with independent edges of any probabilities at
-most `d / n`: for every `r > 0` and `K > 0` there is a constant `C` such that, with probability at
-least `1 - n ^ (-r)`, every set `S` of vertices whose degrees inside `S` are at most `K d` satisfies
-`‖(A - E A)_S‖ ≤ C √d`. Here `A` is the adjacency matrix: symmetric, with entries `0` and `1`, zero
-on the diagonal, and with independent entries above it. -/
+most `d / n` (Chin, Rao and Vu 2015, Lemma 3.3): for every `r > 0` and `K > 0` there is a constant
+`C` such that, for every `n ≥ 2` and `d > 0`, with probability at least `1 - n ^ (-r)`, every set
+`S` of vertices whose degrees inside `S` are at most `K d` satisfies `‖(A - E A)_S‖ ≤ C √d`. Here
+`A` is the adjacency matrix: symmetric, with entries `0` and `1`, zero on the diagonal, and with
+independent entries above it. Lemma 3.3 has `d = σ² n`, `K = 20` and the vertices of degree at most
+`20 σ² n` for `S`. -/
 theorem feigeOfek {r K : ℝ} (hr : 0 < r) (hK : 0 < K) :
-    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (d : ℝ), 2 ≤ n → 1 ≤ d →
+    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (d : ℝ), 2 ≤ n → 0 < d →
       ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
         (A : Ω → Matrix (Fin n) (Fin n) ℝ), Measurable A → (∀ ω, (A ω).IsSymm) →
         (∀ ω i, A ω i i = 0) → (∀ ω i j, A ω i j = 0 ∨ A ω i j = 1) →
@@ -166,8 +176,7 @@ theorem feigeOfek {r K : ℝ} (hr : 0 < r) (hK : 0 < K) :
   have hc₂0 : 0 < c₂ := (Real.exp_pos 1).trans_le hec₂
   refine ⟨2 * (2 * (r + 2) + 19 + 2 * (24 + 8 * K + 16 * c₂ + 64 * (4 * (r + 9))) + 1),
     by positivity, ?_⟩
-  intro n d hn hd Ω _ μ _ A hmeas hsymm hdiag h01 hindep hprob
-  have hd0 : 0 < d := by linarith
+  intro n d hn hd0 Ω _ μ _ A hmeas hsymm hdiag h01 hindep hprob
   have hA : IsSparseRandomGraph μ A (d / n) :=
     ⟨hmeas, fun ω => ⟨h01 ω, hsymm ω, hdiag ω⟩, hindep, hprob⟩
   have hlight := measureReal_lightSum_gt_le (by omega) hd0 (r + 2) hA

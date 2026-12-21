@@ -5,8 +5,9 @@ public import Mathlib
 /-!
 # The heavy couples of a sparse random graph: the six cases
 
-The combinatorial core of the bound on the heavy couples (Feige and Ofek 2005, Section 2.2; Chin,
-Rao and Vu 2015, the proof of Lemma A.2 in Appendix D), stated on block data.
+The combinatorial core of the bound on the heavy couples (Chin, Rao and Vu 2015, the proof of Lemma
+A.2 in Appendix D, which they describe as essentially that of Feige and Ofek 2005), stated on block
+data.
 
 The coordinates of `x` are grouped into the blocks `S_i = {u : 2^(i−1) < √n |xᵤ| ≤ 2^i}`, `i ∈ ℤ`,
 and those of `y` into blocks `T_j`. With `sᵢ = |S_i|`, `tⱼ = |T_j|`, `e_{ij} = e(S_i, T_j)`,
@@ -24,14 +25,26 @@ and those of `y` into blocks `T_j`. With `sᵢ = |S_i|`, `tⱼ = |T_j|`, `e_{ij}
    (a) if `log λ_{ij} > (1/4) log(n / tⱼ)`: `σ_{ij} αᵢ ≤ 4 c₃ 2^i / (2^j √d)`, a geometric sum
        over `i` (as `2^i ≤ √d 2^j`): at most `32 c₃`;
    (b) if not, and `log(n / tⱼ) ≤ 4 log 2^j`: then `λ_{ij} ≤ 2^j`, so `2^i < √d`, and
-       `log λ_{ij} ≥ 1`: `σ_{ij} αᵢ ≤ 4 c₃ (2^i / √d) (log 2^j / 2^j) ≤ 4 c₃ 2^i / √d`, a geometric
-       sum over `i`: at most `32 c₃`;
+       `log λ_{ij} ≥ 1`, since case 2 fails and `c₂ ≥ e`:
+       `σ_{ij} αᵢ ≤ 4 c₃ (2^i / √d) (log 2^j / 2^j) ≤ 4 c₃ 2^i / √d`, a geometric sum over `i`: at
+       most `32 c₃`;
    (c) if not, and `log(n / tⱼ) > 4 log 2^j`: then `λ_{ij} ≤ 1 / βⱼ`, so
        `βⱼ σ_{ij} ≤ √d / 2^(i+j)`, a geometric sum over `j`: at most `8`.
 
 The pairs with `tⱼ ≤ sᵢ` are bounded in the same way with the roles of `x` and `y` exchanged (the
 pairs with `sᵢ = tⱼ` are counted twice, which only enlarges the bound). In total the heavy couples
 contribute at most `2 (24 + 8 c₁ + 16 c₂ + 64 c₃) √d`.
+
+Appendix D applies the discrepancy property with `m = tⱼ` to every pair of blocks, also to those
+with `tⱼ < sᵢ`, for which it is not available; the exchange of `x` and `y` serves for these. The
+step `log λ_{ij} ≥ 1` of case 4(b) needs `c₂ ≥ e`, a hypothesis that Lemma A.2 does not state.
+
+## References
+
+* P. Chin, A. Rao and V. Vu, *Stochastic block model and community detection in sparse graphs: a
+  spectral algorithm with optimal rate of recovery*, COLT 2015, arXiv:1501.05021.
+* U. Feige and E. Ofek, *Spectral techniques applied to sparse random graphs*, Random Structures &
+  Algorithms 27 (2005), 251-275.
 -/
 
 @[expose] public section

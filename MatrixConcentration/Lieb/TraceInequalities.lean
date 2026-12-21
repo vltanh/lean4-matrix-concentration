@@ -15,7 +15,12 @@ the tangent lines of a convex function, this is Klein's inequality.
 
 * `generalized_klein`: Tropp 2015, Proposition 8.3.5.
 * `klein`: Klein's inequality `tr f(A) ≥ tr (f(H) + f'(H) (A - H))` for a convex function `f`
-  with derivative `f'`.
+  with derivative `f'` (Tropp 2015, Section 8.3.5).
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section

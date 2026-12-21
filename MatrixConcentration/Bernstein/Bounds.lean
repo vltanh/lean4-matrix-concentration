@@ -5,11 +5,17 @@ public import MatrixConcentration.Bernstein.Cgf
 /-!
 # The matrix Bernstein bounds before the choice of the parameter
 
-For independent random Hermitian matrices `X k` with mean zero and `λ_max(X k) ≤ L`, and for `θ > 0`
-with `θ L < 3`, the master bounds and the bound for the cumulant generating function give
-`P(λ_max(∑ X k) ≥ t) ≤ d exp (-θ t + g(θ) v)` and `E λ_max(∑ X k) ≤ (log d + g(θ) v) / θ`, where
-`g(θ) = (θ²/2) / (1 - θ L / 3)` and `v = ‖∑ E (X k)²‖`. The file also computes the infimum that the
-bound for the expectation needs.
+For independent random Hermitian matrices `X k` with mean zero, `λ_max(X k) ≤ L` and an integrable
+square, and for `θ > 0` with `θ L < 3`, the master bounds and the bound for the cumulant generating
+function give `P(λ_max(∑ X k) ≥ t) ≤ d exp (-θ t + g(θ) v)` and
+`E λ_max(∑ X k) ≤ (log d + g(θ) v) / θ`, where `g(θ) = (θ²/2) / (1 - θ L / 3)` and
+`v = ‖∑ E (X k)²‖` (the proof of Theorem 6.6.1 of Tropp 2015). The elementary inequality
+`le_sqrt_of_forall_le_div_add` serves for the choice of `θ` in the bound for the expectation.
+
+## References
+
+* J. A. Tropp, *An Introduction to Matrix Concentration Inequalities*, Foundations and Trends in
+  Machine Learning 8 (2015), 1-230, arXiv:1501.01571. The results have the numbers of arXiv.
 -/
 
 @[expose] public section
@@ -33,7 +39,10 @@ theorem trace_exp_le_card_mul {A : Matrix n n ℂ} (hA : A.IsHermitian) :
 variable [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {N : ℕ}
   {X : Fin N → Ω → Matrix n n ℂ} {L θ : ℝ}
 
-/-- `tr exp (∑ log E exp (θ X k)) ≤ d exp (g(θ) v)`. -/
+/-- Let `X k` be random Hermitian matrices of dimension `d` such that the entries of `X k` and of
+`(X k)²` are integrable, `E X k = 0` and `λ_max(X k) ≤ L` almost surely. If `θ > 0` and `θ L < 3`,
+then `tr exp (∑ log E exp (θ X k)) ≤ d exp (g(θ) v)`, where `g(θ) = (θ²/2) / (1 - θ L / 3)` and
+`v = ‖∑ E (X k)²‖`. -/
 theorem trace_exp_sum_cgf_le [Nonempty n]
     (hmeas : ∀ k, Measurable (X k)) (hherm : ∀ k ω, (X k ω).IsHermitian)
     (hint : ∀ k i j, Integrable (fun ω => X k ω i j) μ)
@@ -61,7 +70,11 @@ theorem trace_exp_sum_cgf_le [Nonempty n]
     _ ≤ Fintype.card n * exp (lambdaMax (g • V)) := trace_exp_le_card_mul hVh
     _ ≤ Fintype.card n * exp (g * ‖V‖) := by gcongr
 
-/-- The matrix Bernstein tail bound for a parameter `θ > 0` with `θ L < 3`. -/
+/-- **The matrix Bernstein tail bound for a parameter `θ`**: let `X k` be independent random
+Hermitian matrices of dimension `d` such that the entries of `X k` and of `(X k)²` are integrable,
+`E X k = 0` and `λ_max(X k) ≤ L` almost surely. If `θ > 0` and `θ L < 3`, then
+`P(λ_max(∑ X k) ≥ t) ≤ d exp (-θ t + g(θ) v)` for every real `t`, where
+`g(θ) = (θ²/2) / (1 - θ L / 3)` and `v = ‖∑ E (X k)²‖`. -/
 theorem measureReal_le_lambdaMax_sum_le_card_mul [Nonempty n]
     (hmeas : ∀ k, Measurable (X k)) (hindep : iIndepFun X μ) (hherm : ∀ k ω, (X k ω).IsHermitian)
     (hint : ∀ k i j, Integrable (fun ω => X k ω i j) μ)
@@ -78,7 +91,11 @@ theorem measureReal_le_lambdaMax_sum_le_card_mul [Nonempty n]
   rw [exp_add]
   ring
 
-/-- The matrix Bernstein bound for the expectation, for a parameter `θ > 0` with `θ L < 3`. -/
+/-- **The matrix Bernstein bound for the expectation, for a parameter `θ`**: let `X k` be
+independent random Hermitian matrices of dimension `d` such that the entries of `X k` and of
+`(X k)²` are integrable, `E X k = 0` and `λ_max(X k) ≤ L` almost surely. If `θ > 0` and `θ L < 3`,
+then `E λ_max(∑ X k) ≤ θ⁻¹ (log d + g(θ) v)`, where `g(θ) = (θ²/2) / (1 - θ L / 3)` and
+`v = ‖∑ E (X k)²‖`. -/
 theorem integral_lambdaMax_sum_le_log_card [Nonempty n]
     (hmeas : ∀ k, Measurable (X k)) (hindep : iIndepFun X μ) (hherm : ∀ k ω, (X k ω).IsHermitian)
     (hint : ∀ k i j, Integrable (fun ω => X k ω i j) μ)
@@ -95,7 +112,9 @@ theorem integral_lambdaMax_sum_le_log_card [Nonempty n]
     (trace_exp_sum_cgf_le hmeas hherm hint hint2 hmean hL hθ hθL)).trans_eq ?_
   rw [log_mul (by simp) (exp_pos _).ne', log_exp]
 
-/-- The infimum of `a / s + s v / 2` over `s > 0` is `√(2 v a)`. -/
+/-- For `a, v ≥ 0`, a real `x` with `x ≤ a / s + s v / 2` for every `s > 0` satisfies
+`x ≤ √(2 v a)`: take `s = √(2 a / v)` if `a` and `v` are positive, and let `s` tend to `0` or to
+infinity otherwise. -/
 theorem le_sqrt_of_forall_le_div_add {x a v : ℝ} (ha : 0 ≤ a) (hv : 0 ≤ v)
     (h : ∀ s : ℝ, 0 < s → x ≤ a / s + s * v / 2) : x ≤ √(2 * v * a) := by
   rcases ha.eq_or_lt with rfl | ha
