@@ -171,16 +171,6 @@ lemma PosDef.cfc_exp_cfc_log {A : Matrix n n 𝕜} (hA : A.PosDef) :
   conv_rhs => rw [← cfc_id' ℝ A hA.1.isSelfAdjoint]
   exact cfc_congr fun x hx => Real.exp_log (hA.pos_of_mem_spectrum hx)
 
-/-- The inverse of a positive definite matrix as a function of the matrix. -/
-lemma PosDef.inv_eq_cfc {A : Matrix n n 𝕜} (hA : A.PosDef) :
-    A⁻¹ = cfc (fun x : ℝ => x⁻¹) A := by
-  have hcont := continuousOn_spectrum_real A
-  refine inv_eq_right_inv ?_
-  nth_rw 1 [← cfc_id' ℝ A hA.1.isSelfAdjoint]
-  rw [← cfc_mul (fun x : ℝ => x) (fun x : ℝ => x⁻¹) A (hcont _) (hcont _),
-    ← cfc_one ℝ A hA.1.isSelfAdjoint]
-  exact cfc_congr fun x hx => mul_inv_cancel₀ (hA.pos_of_mem_spectrum hx).ne'
-
 omit [Fintype n] in
 /-- The matrix `A + u I` is positive definite for a positive definite matrix `A` and `u ≥ 0`. -/
 lemma PosDef.add_smul_one {A : Matrix n n 𝕜} (hA : A.PosDef) {u : ℝ} (hu : 0 ≤ u) :
@@ -198,6 +188,11 @@ lemma PosDef.inv_add_smul_one {A : Matrix n n 𝕜} (hA : A.PosDef) {u : ℝ} (h
   rw [h, ← cfc_mul _ _ A (hcont _) (hcont _), ← cfc_one ℝ A hA.1.isSelfAdjoint]
   exact cfc_congr fun a ha => mul_inv_cancel₀
     (add_pos_of_pos_of_nonneg (hA.pos_of_mem_spectrum ha) hu).ne'
+
+/-- The inverse of a positive definite matrix as a function of the matrix. -/
+lemma PosDef.inv_eq_cfc {A : Matrix n n 𝕜} (hA : A.PosDef) :
+    A⁻¹ = cfc (fun x : ℝ => x⁻¹) A := by
+  simpa using hA.inv_add_smul_one le_rfl
 
 /-- The logarithm of the inverse of a positive definite matrix. -/
 lemma PosDef.cfc_log_inv {A : Matrix n n 𝕜} (hA : A.PosDef) :
@@ -234,19 +229,10 @@ theorem cfc_kronecker_one {A : Matrix m m 𝕜} (hA : A.IsHermitian) (f : ℝ �
 /-- The functional calculus of a Kronecker product with the identity on the left. -/
 theorem cfc_one_kronecker {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : ℝ → ℝ) :
     cfc f ((1 : Matrix m m 𝕜) ⊗ₖ A) = (1 : Matrix m m 𝕜) ⊗ₖ cfc f A := by
-  have hA1 : ((1 : Matrix m m 𝕜) ⊗ₖ A).IsHermitian := isHermitian_one.kronecker hA
-  obtain ⟨p, h₁, h₂⟩ := exists_polynomial_cfc_eq hA hA1 f
-  rw [h₁, h₂]
-  clear h₁ h₂
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [map_add, kronecker_add, hp, hq]
-  | monomial k a =>
-    have hk : ((1 : Matrix m m 𝕜) ⊗ₖ A) ^ k = (1 : Matrix m m 𝕜) ⊗ₖ (A ^ k) := by
-      induction k with
-      | zero => simp
-      | succ k ih => rw [pow_succ, ih, ← mul_kronecker_mul, Matrix.one_mul, ← pow_succ]
-    simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
-      kronecker_smul, hk]
+  have h (B : Matrix n n 𝕜) : (1 : Matrix m m 𝕜) ⊗ₖ B =
+      (B ⊗ₖ (1 : Matrix m m 𝕜)).submatrix (Equiv.prodComm m n) (Equiv.prodComm m n) :=
+    Matrix.ext fun _ _ => mul_comm _ _
+  rw [h, h, cfc_submatrix_equiv (hA.kronecker isHermitian_one), cfc_kronecker_one hA]
 
 /-- The exponential of the functional calculus is the exponential of the matrix algebra. -/
 lemma cfc_exp_eq_exp {A : Matrix n n 𝕜} (hA : A.IsHermitian) :

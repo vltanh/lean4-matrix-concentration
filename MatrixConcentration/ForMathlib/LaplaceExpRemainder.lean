@@ -82,18 +82,13 @@ theorem half_le_expRemainder {x : ℝ} (hx : 0 < x) : 1 / 2 ≤ expRemainder x :
 
 /-- `expRemainder x ≤ 1 / 2` for `x < 0`. -/
 theorem expRemainder_le_half {x : ℝ} (hx : x < 0) : expRemainder x ≤ 1 / 2 := by
-  have hd : ∀ x : ℝ, HasDerivAt (fun x : ℝ => 1 + x + x ^ 2 / 2 - exp x) (1 + x - exp x) x := by
-    intro x
-    have h := (((hasDerivAt_id x).const_add 1).add ((hasDerivAt_pow 2 x).div_const 2)).sub
-      (hasDerivAt_exp x)
-    refine h.congr_deriv ?_
-    simp
-  have hanti : Antitone fun x : ℝ => 1 + x + x ^ 2 / 2 - exp x := by
-    refine antitone_of_deriv_nonpos (fun x => (hd x).differentiableAt) fun x => ?_
-    rw [(hd x).deriv]
-    linarith [add_one_le_exp x]
-  have h := hanti hx.le
-  simp only [exp_zero] at h
+  -- `exp x * (1 - x + x ^ 2 / 2) ≤ 1 ≤ (1 + x + x ^ 2 / 2) * (1 - x + x ^ 2 / 2)`
+  have h := mul_le_mul_of_nonneg_left (quadratic_le_exp_of_nonneg (neg_nonneg.2 hx.le))
+    (exp_pos x).le
+  rw [← exp_add, add_neg_cancel, exp_zero] at h
+  have h1 : exp x ≤ 1 + x + x ^ 2 / 2 := by
+    refine le_of_mul_le_mul_right (h.trans ?_) (by nlinarith : 0 < 1 + -x + (-x) ^ 2 / 2)
+    nlinarith [sq_nonneg (x ^ 2)]
   rw [expRemainder_of_ne_zero hx.ne, div_le_iff₀ (sq_pos_of_neg hx)]
   linarith
 

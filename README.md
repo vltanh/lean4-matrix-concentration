@@ -40,7 +40,7 @@ versions.
 | `tr exp (H + log A) = max { tr (T H) + tr A − D(T; A) : T positive definite }` | [`isGreatest_trace_exp_add_log`](MatrixConcentration/Lieb/Theorem.lean#L34) | (8.1.2) |
 | the relative entropy `D(A; H) = tr (A (log A − log H) − (A − H))` is nonnegative and jointly convex | [`relativeEntropy_nonneg`](MatrixConcentration/Lieb/RelativeEntropy.lean#L59), [`convexOn_relativeEntropy`](MatrixConcentration/Lieb/RelativeEntropy.lean#L73) | Proposition 8.1.3, Theorem 8.1.4 |
 | Klein's inequality, and its generalized form | [`klein`](MatrixConcentration/Lieb/TraceInequalities.lean#L69), [`generalized_klein`](MatrixConcentration/Lieb/TraceInequalities.lean#L37) | Section 8.3.5, Proposition 8.3.5 |
-| `log A` is the integral of `(1 + u)⁻¹ I − (A + u I)⁻¹` over `u > 0` | [`cfc_log_eq_integral`](MatrixConcentration/Lieb/LogIntegral.lean#L109) | Proposition 8.4.1 |
+| `log A` is the integral of `(1 + u)⁻¹ I − (A + u I)⁻¹` over `u > 0` | [`cfc_log_eq_integral`](MatrixConcentration/Lieb/LogIntegral.lean#L99) | Proposition 8.4.1 |
 | the logarithm is operator monotone and operator concave | [`cfc_log_le_cfc_log`](MatrixConcentration/Lieb/Logarithm.lean#L39), [`log_operator_concave`](MatrixConcentration/Lieb/Logarithm.lean#L58) | Propositions 8.4.4, 8.4.8 |
 | the operator Jensen inequality | [`OperatorConvexOn.jensen`](MatrixConcentration/Lieb/OperatorJensen.lean#L129) | Theorem 8.5.2 |
 | the perspective of an operator convex function is operator convex | [`OperatorConvexOn.matrixPerspective_le`](MatrixConcentration/Lieb/Perspective.lean#L83) | Theorem 8.6.2 |
@@ -53,8 +53,8 @@ supremum over `θ`.
 
 | Theorem | Lean | Tropp 2015 |
 | --- | --- | --- |
-| `P(λ_max(Y) ≥ t) ≤ e^(−θt) E tr e^(θY)` for `θ > 0`; `P(λ_min(Y) ≤ t) ≤ e^(−θt) E tr e^(θY)` for `θ < 0` | [`measureReal_le_lambdaMax_le`](MatrixConcentration/Laplace/Eigenvalues.lean#L61), [`measureReal_lambdaMin_le_le`](MatrixConcentration/Laplace/Eigenvalues.lean#L73) | Proposition 3.2.1 |
-| `E λ_max(Y) ≤ θ⁻¹ log E tr e^(θY)` for `θ > 0`; `E λ_min(Y) ≥ θ⁻¹ log E tr e^(θY)` for `θ < 0` | [`integral_lambdaMax_le`](MatrixConcentration/Laplace/Eigenvalues.lean#L117), [`le_integral_lambdaMin`](MatrixConcentration/Laplace/Eigenvalues.lean#L127) | Proposition 3.2.2 |
+| `P(λ_max(Y) ≥ t) ≤ e^(−θt) E tr e^(θY)` for `θ > 0`; `P(λ_min(Y) ≤ t) ≤ e^(−θt) E tr e^(θY)` for `θ < 0` | [`measureReal_le_lambdaMax_le`](MatrixConcentration/Laplace/Eigenvalues.lean#L56), [`measureReal_lambdaMin_le_le`](MatrixConcentration/Laplace/Eigenvalues.lean#L68) | Proposition 3.2.1 |
+| `E λ_max(Y) ≤ θ⁻¹ log E tr e^(θY)` for `θ > 0`; `E λ_min(Y) ≥ θ⁻¹ log E tr e^(θY)` for `θ < 0` | [`integral_lambdaMax_le`](MatrixConcentration/Laplace/Eigenvalues.lean#L112), [`le_integral_lambdaMin`](MatrixConcentration/Laplace/Eigenvalues.lean#L122) | Proposition 3.2.2 |
 | `E tr exp (H + X) ≤ tr exp (H + log E e^X)` for `H` Hermitian | [`integral_trace_exp_add_le`](MatrixConcentration/Laplace/Cgf.lean#L100) | Corollary 3.4.2 |
 | `E tr exp (∑ θ X k) ≤ tr exp (∑ log E e^(θ X k))` | [`integral_trace_exp_smul_sum_le`](MatrixConcentration/Laplace/Master.lean#L66) | Lemma 3.5.1 |
 | `P(λ_max(∑ X k) ≥ t) ≤ e^(−θt) tr exp (∑ log E e^(θ X k))` for `θ > 0`; the same for `P(λ_min(∑ X k) ≤ t)` and `θ < 0` | [`measureReal_le_lambdaMax_sum_le`](MatrixConcentration/Laplace/Master.lean#L90), [`measureReal_lambdaMin_sum_le_le`](MatrixConcentration/Laplace/Master.lean#L106) | Theorem 3.6.1, (3.6.3), (3.6.4) |
@@ -88,7 +88,7 @@ Palomar entry.
 
 | Step | Lean | Chin, Rao and Vu 2015 |
 | --- | --- | --- |
-| the light couples `(u, v)`, with `\|x_u y_v\| ≤ √d/n` | [`measureReal_lightSum_gt_le`](MatrixConcentration/FeigeOfek/Light.lean#L232) | proof of Lemma A.1 |
+| the light couples `(u, v)`, with `\|x_u y_v\| ≤ √d/n` | [`measureReal_lightSum_gt_le`](MatrixConcentration/FeigeOfek/Light.lean#L222) | proof of Lemma A.1 |
 | the discrepancy property of the edge counts | [`measureReal_not_discrepancy_le`](MatrixConcentration/FeigeOfek/Discrepancy.lean#L319) | Lemma A.3 |
 | the heavy couples of a graph with that property | [`heavySum_le`](MatrixConcentration/FeigeOfek/Heavy.lean#L237) | Lemma A.2, Appendix D |
 

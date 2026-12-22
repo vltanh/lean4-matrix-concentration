@@ -57,7 +57,7 @@ theorem integrable_trace_exp_smul_sum {N : ℕ} {X : Fin N → Ω → Matrix n n
     Integrable (fun ω => (trace (cfc Real.exp (θ • ∑ k, X k ω))).re) μ := by
   have h := integrable_trace_exp_sum (fun k => measurable_const_smul_matrix θ (hmeas k))
     (hindep.comp (fun _ A => θ • A) fun _ => measurable_const_smul_matrix θ measurable_id)
-    (fun k ω => isHermitian_smul θ (hherm k ω)) hint
+    (fun k ω => (hherm k ω).smul (.all θ)) hint
   simpa only [← Finset.smul_sum] using h
 
 /-- **Subadditivity of the matrix cumulant generating function** (Tropp 2015, Lemma 3.5.1, (3.5.1)):
@@ -71,7 +71,7 @@ theorem integral_trace_exp_smul_sum_le {N : ℕ} {X : Fin N → Ω → Matrix n 
         (∑ k, cfc Real.log (expect μ fun ω => cfc Real.exp (θ • X k ω))))).re := by
   have h := integral_trace_exp_sum_le (fun k => measurable_const_smul_matrix θ (hmeas k))
     (hindep.comp (fun _ A => θ • A) fun _ => measurable_const_smul_matrix θ measurable_id)
-    (fun k ω => isHermitian_smul θ (hherm k ω)) hint
+    (fun k ω => (hherm k ω).smul (.all θ)) hint
   simpa only [← Finset.smul_sum] using h
 
 /-- The expectation of the trace exponential of a random Hermitian matrix is positive. -/
@@ -132,7 +132,7 @@ theorem log_integral_trace_exp_smul_sum_le [Nonempty n] {N : ℕ} {X : Fin N →
       log (trace (cfc Real.exp
         (∑ k, cfc Real.log (expect μ fun ω => cfc Real.exp (θ • X k ω))))).re :=
   log_le_log (integral_trace_exp_pos
-      (fun ω => isHermitian_smul θ (isHermitian_sum _ fun k => hherm k ω))
+      (fun ω => (isHermitian_sum _ fun k => hherm k ω).smul (.all θ))
       (integrable_trace_exp_smul_sum hmeas hindep hherm hint))
     (integral_trace_exp_smul_sum_le hmeas hindep hherm hint)
 

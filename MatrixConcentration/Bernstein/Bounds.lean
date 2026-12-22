@@ -57,7 +57,7 @@ theorem trace_exp_sum_cgf_le [Nonempty n]
   set V := ∑ k, expect μ fun ω => X k ω * X k ω with hV
   have hg0 : 0 ≤ g := div_nonneg (by positivity) (by linarith)
   have hVh : (g • V).IsHermitian :=
-    isHermitian_smul g (isHermitian_sum _ fun k => isHermitian_expect_mul_self (hherm k) (hint2 k))
+    (isHermitian_sum _ fun k => isHermitian_expect_mul_self (hherm k) (hint2 k)).smul (.all g)
   have h1 : ∑ k, cfc Real.log (expect μ fun ω => cfc Real.exp (θ • X k ω)) ≤ g • V := by
     rw [hV, Finset.smul_sum]
     exact Finset.sum_le_sum fun k _ => cfc_log_expect_cfc_exp_smul_le (hmeas k) (hherm k) (hint k)

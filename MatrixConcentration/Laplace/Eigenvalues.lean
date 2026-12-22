@@ -33,11 +33,6 @@ open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 variable {Ω n : Type*} [Fintype n] [DecidableEq n] [MeasurableSpace Ω] {μ : Measure Ω}
   {Y : Ω → Matrix n n ℂ}
 
-omit [Fintype n] [DecidableEq n] in
-/-- A real multiple of a Hermitian matrix is Hermitian. -/
-theorem isHermitian_smul (θ : ℝ) {A : Matrix n n ℂ} (hA : A.IsHermitian) : (θ • A).IsHermitian :=
-  IsSelfAdjoint.smul (.all θ) hA
-
 /-- **Markov's inequality** in the form used by the matrix Laplace transform method: an event on
 which `tr exp (θ Y) ≥ exp (θ t)` has probability at most `exp (-θ t) E tr exp (θ Y)`. -/
 theorem measureReal_le_of_exp_le_trace_exp [IsFiniteMeasure μ] (hherm : ∀ ω, (Y ω).IsHermitian)
@@ -45,7 +40,7 @@ theorem measureReal_le_of_exp_le_trace_exp [IsFiniteMeasure μ] (hherm : ∀ ω,
     (hs : ∀ ω ∈ s, Real.exp (θ * t) ≤ (trace (cfc Real.exp (θ • Y ω))).re) :
     μ.real s ≤ Real.exp (-(θ * t)) * ∫ ω, (trace (cfc Real.exp (θ • Y ω))).re ∂μ := by
   have hM := mul_meas_ge_le_integral_of_nonneg
-    (.of_forall fun ω => trace_exp_nonneg (isHermitian_smul θ (hherm ω))) hint (Real.exp (θ * t))
+    (.of_forall fun ω => trace_exp_nonneg ((hherm ω).smul (.all θ))) hint (Real.exp (θ * t))
   calc μ.real s
       ≤ μ.real {ω | Real.exp (θ * t) ≤ (trace (cfc Real.exp (θ • Y ω))).re} :=
         measureReal_mono hs

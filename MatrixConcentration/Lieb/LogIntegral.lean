@@ -43,18 +43,8 @@ lemma hasDerivAt_log_one_add_sub_log_add {a u : ℝ} (ha : 0 < a) (hu : 0 ≤ u)
 /-- `log ((1 + u) / (a + u))` tends to `0` as `u` tends to infinity. -/
 lemma tendsto_log_one_add_sub_log_add (a : ℝ) :
     Tendsto (fun u => Real.log (1 + u) - Real.log (a + u)) atTop (𝓝 0) := by
-  have h1 : Tendsto (fun u : ℝ => (1 - a) / (a + u)) atTop (𝓝 0) :=
-    (tendsto_atTop_add_const_left _ a tendsto_id).const_div_atTop _
-  have h2 : Tendsto (fun u : ℝ => Real.log (1 + (1 - a) / (a + u))) atTop (𝓝 0) := by
-    simpa using (h1.const_add 1).log (by norm_num)
-  refine h2.congr' ?_
-  filter_upwards [eventually_gt_atTop (max 0 (-a))] with u hu
-  have hu0 : 0 < u := (le_max_left _ _).trans_lt hu
-  have hua : 0 < a + u := by linarith [(le_max_right 0 (-a)).trans_lt hu]
-  rw [← Real.log_div (by positivity) hua.ne']
-  congr 1
-  field_simp
-  ring
+  simpa [add_comm] using
+    (Real.tendsto_log_comp_add_sub_log 1).sub (Real.tendsto_log_comp_add_sub_log a)
 
 /-- The function `1/(1 + u) - 1/(a + u)`, which has a constant sign, is integrable on `(0, ∞)`. -/
 lemma integrableOn_one_div_sub_one_div {a : ℝ} (ha : 0 < a) :

@@ -59,40 +59,27 @@ namespace MatrixConcentration.FeigeOfek
 
 /-! ### Geometric sums over finite sets of exponents -/
 
-/-- A sum of distinct powers `2^k`, all with `k < a`, is at most `2^a`. -/
-private lemma sum_zpow_le (K : Finset ℤ) :
-    ∀ a : ℤ, (∀ k ∈ K, k < a) → ∑ k ∈ K, (2 : ℝ) ^ k ≤ (2 : ℝ) ^ a := by
-  induction K using Finset.induction_on_max with
-  | empty => intro a _; simp only [Finset.sum_empty]; positivity
-  | insert b K hb ih =>
-    intro a ha
-    have hbK : b ∉ K := fun h => lt_irrefl b (hb b h)
-    rw [Finset.sum_insert hbK]
-    have h1 := ih b hb
-    have h2 : b < a := ha b (Finset.mem_insert_self b K)
-    have h3 : (2 : ℝ) ^ (b + 1) ≤ 2 ^ a := zpow_le_zpow_right₀ (by norm_num) (by omega)
-    rw [zpow_add_one₀ (two_ne_zero : (2 : ℝ) ≠ 0)] at h3
-    linarith
-
-/-- `∑_{k ∈ K, 2^k ≤ r} 2^k ≤ 2 r` for `r > 0`. -/
-private lemma geom_le (K : Finset ℤ) {r : ℝ} (hr : 0 < r) :
+/-- `∑_{k ∈ K, 2^k ≤ r} 2^k ≤ 2 r` for `r > 0`: apart from the largest power `2^b`, the powers are
+at most `2^b / 2`. -/
+private lemma geom_le (K : Finset ℤ) : ∀ {r : ℝ}, 0 < r →
     ∑ k ∈ K, (if (2 : ℝ) ^ k ≤ r then (2 : ℝ) ^ k else 0) ≤ 2 * r := by
   induction K using Finset.induction_on_max with
-  | empty => simp only [Finset.sum_empty]; linarith
+  | empty => intro r hr; simp only [Finset.sum_empty]; linarith
   | insert b K hb ih =>
-    have hbK : b ∉ K := fun h => lt_irrefl b (hb b h)
-    rw [Finset.sum_insert hbK]
+    intro r hr
+    rw [Finset.sum_insert fun h => lt_irrefl b (hb b h)]
+    have hb0 : 0 < (2 : ℝ) ^ b := zpow_pos two_pos b
     by_cases hbr : (2 : ℝ) ^ b ≤ r
-    · rw [ite_eq_left hbr]
-      have h1 : ∑ k ∈ K, (if (2 : ℝ) ^ k ≤ r then (2 : ℝ) ^ k else 0) ≤ ∑ k ∈ K, (2 : ℝ) ^ k :=
-        Finset.sum_le_sum fun k _ => by
-          split_ifs
-          · exact le_rfl
-          · positivity
-      have h2 := sum_zpow_le K b hb
+    · have hK : ∀ k ∈ K, (2 : ℝ) ^ k ≤ 2 ^ b / 2 := fun k hk => by
+        rw [le_div_iff₀ two_pos, ← zpow_add_one₀ two_ne_zero]
+        exact zpow_le_zpow_right₀ one_le_two (hb k hk)
+      have h := ih (half_pos hb0)
+      rw [Finset.sum_congr rfl fun k hk => ite_eq_left (hK k hk)] at h
+      rw [ite_eq_left hbr, Finset.sum_congr rfl fun k hk =>
+        ite_eq_left (((hK k hk).trans (half_le_self hb0.le)).trans hbr)]
       linarith
     · rw [ite_eq_right hbr, zero_add]
-      exact ih
+      exact ih hr
 
 /-- `∑_{k ∈ K, 2^k < r} 2^k ≤ 2 r` for `r > 0`. -/
 private lemma geom_lt (K : Finset ℤ) {r : ℝ} (hr : 0 < r) :
@@ -105,45 +92,13 @@ private lemma geom_lt (K : Finset ℤ) {r : ℝ} (hr : 0 < r) :
     · positivity
     · exact le_rfl
 
-/-- A sum of distinct powers `2^(-k)`, all with `k > a`, is at most `2^(-a)`. -/
-private lemma sum_zpow_inv_le (K : Finset ℤ) :
-    ∀ a : ℤ, (∀ k ∈ K, a < k) → ∑ k ∈ K, ((2 : ℝ) ^ k)⁻¹ ≤ ((2 : ℝ) ^ a)⁻¹ := by
-  induction K using Finset.induction_on_min with
-  | empty => intro a _; simp only [Finset.sum_empty]; positivity
-  | insert b K hb ih =>
-    intro a ha
-    have hbK : b ∉ K := fun h => lt_irrefl b (hb b h)
-    rw [Finset.sum_insert hbK]
-    have h1 := ih b hb
-    have h2 : a < b := ha b (Finset.mem_insert_self b K)
-    have h3 : (2 : ℝ) ^ (a + 1) ≤ 2 ^ b := zpow_le_zpow_right₀ (by norm_num) (by omega)
-    rw [zpow_add_one₀ (two_ne_zero : (2 : ℝ) ≠ 0)] at h3
-    have h4 := inv_anti₀ (by positivity) h3
-    rw [mul_inv] at h4
-    linarith
-
-/-- `∑_{k ∈ K, 2^k > r} 2^(-k) ≤ 2 / r` for `r > 0`. -/
+/-- `∑_{k ∈ K, 2^k > r} 2^(-k) ≤ 2 / r` for `r > 0`: the previous sum over the exponents `-k`. -/
 private lemma geom_inv (K : Finset ℤ) {r : ℝ} (hr : 0 < r) :
     ∑ k ∈ K, (if r < (2 : ℝ) ^ k then ((2 : ℝ) ^ k)⁻¹ else 0) ≤ 2 / r := by
-  induction K using Finset.induction_on_min with
-  | empty => simp only [Finset.sum_empty]; positivity
-  | insert b K hb ih =>
-    have hbK : b ∉ K := fun h => lt_irrefl b (hb b h)
-    rw [Finset.sum_insert hbK]
-    by_cases hbr : r < (2 : ℝ) ^ b
-    · rw [ite_eq_left hbr]
-      have h1 : ∑ k ∈ K, (if r < (2 : ℝ) ^ k then ((2 : ℝ) ^ k)⁻¹ else 0) ≤
-          ∑ k ∈ K, ((2 : ℝ) ^ k)⁻¹ :=
-        Finset.sum_le_sum fun k _ => by
-          split_ifs
-          · exact le_rfl
-          · positivity
-      have h2 := sum_zpow_inv_le K b hb
-      have h3 : ((2 : ℝ) ^ b)⁻¹ < r⁻¹ := inv_strictAnti₀ hr hbr
-      rw [div_eq_mul_inv]
-      linarith
-    · rw [ite_eq_right hbr, zero_add]
-      exact ih
+  have h := geom_lt (K.map (Equiv.neg ℤ).toEmbedding) (inv_pos.2 hr)
+  have e (k : ℤ) : ((2 : ℝ) ^ k)⁻¹ < r⁻¹ ↔ r < 2 ^ k := inv_lt_inv₀ (zpow_pos two_pos k) hr
+  simpa only [Finset.sum_map, Equiv.coe_toEmbedding, Equiv.neg_apply, zpow_neg, e,
+    ← div_eq_mul_inv] using h
 
 /-! ### One block pair: the six cases -/
 
@@ -314,6 +269,16 @@ private lemma sixCases_pair {N q c₁ c₂ c₃ S T E A B : ℝ} (hN : 0 < N) (h
 
 /-! ### Summing over the block pairs -/
 
+/-- If `∑ αᵢ ≤ 4` and every row sum `∑ⱼ F i j` is at most `a`, then `∑ᵢ ∑ⱼ αᵢ F i j ≤ 4 a`. -/
+private lemma sum_sum_mul_le {I J : Finset ℤ} {α : ℤ → ℝ} {F : ℤ → ℤ → ℝ} {a : ℝ} (ha : 0 ≤ a)
+    (hα0 : ∀ i ∈ I, 0 ≤ α i) (hα : ∑ i ∈ I, α i ≤ 4) (hF : ∀ i ∈ I, ∑ j ∈ J, F i j ≤ a) :
+    ∑ i ∈ I, ∑ j ∈ J, α i * F i j ≤ 4 * a := by
+  simp only [← Finset.mul_sum]
+  calc ∑ i ∈ I, α i * ∑ j ∈ J, F i j ≤ ∑ i ∈ I, α i * a :=
+        Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (hF i hi) (hα0 i hi)
+    _ = (∑ i ∈ I, α i) * a := by rw [Finset.sum_mul]
+    _ ≤ 4 * a := mul_le_mul_of_nonneg_right hα ha
+
 /-- Summing the bound of `sixCases_pair` over the block pairs: if `∑ αᵢ ≤ 4`, `∑ βⱼ ≤ 4`, every row
 sum `∑ⱼ F i j` is at most `a` and every column sum `∑ᵢ G i j` at most `b`, then
 `∑ᵢ ∑ⱼ (K αᵢ βⱼ + αᵢ F i j + βⱼ G i j) ≤ 16 K + 4 a + 4 b`. -/
@@ -323,36 +288,16 @@ private lemma sum_sum_blocks_le (I J : Finset ℤ) (α β : ℤ → ℝ) (F G : 
     (hF : ∀ i ∈ I, ∑ j ∈ J, F i j ≤ a) (hG : ∀ j ∈ J, ∑ i ∈ I, G i j ≤ b) :
     ∑ i ∈ I, ∑ j ∈ J, (K * α i * β j + α i * F i j + β j * G i j) ≤
       16 * K + 4 * a + 4 * b := by
-  simp only [Finset.sum_add_distrib]
-  have b1 : ∑ i ∈ I, ∑ j ∈ J, K * α i * β j ≤ 16 * K := by
-    calc ∑ i ∈ I, ∑ j ∈ J, K * α i * β j = ∑ i ∈ I, K * α i * ∑ j ∈ J, β j := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [Finset.mul_sum]
-      _ ≤ ∑ i ∈ I, K * α i * 4 :=
-          Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left hβ (mul_nonneg hK (hα0 i hi))
-      _ = 4 * K * ∑ i ∈ I, α i := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          ring
-      _ ≤ 4 * K * 4 := mul_le_mul_of_nonneg_left hα (by positivity)
-      _ = 16 * K := by ring
-  have b2 : ∑ i ∈ I, ∑ j ∈ J, α i * F i j ≤ 4 * a := by
-    calc ∑ i ∈ I, ∑ j ∈ J, α i * F i j = ∑ i ∈ I, α i * ∑ j ∈ J, F i j := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [Finset.mul_sum]
-      _ ≤ ∑ i ∈ I, α i * a :=
-          Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_left (hF i hi) (hα0 i hi)
-      _ = (∑ i ∈ I, α i) * a := by rw [Finset.sum_mul]
-      _ ≤ 4 * a := mul_le_mul_of_nonneg_right hα ha
+  have e (i j : ℤ) : K * α i * β j = α i * (K * β j) := by ring
+  simp only [Finset.sum_add_distrib, e]
+  have b1 : ∑ i ∈ I, ∑ j ∈ J, α i * (K * β j) ≤ 4 * (K * 4) :=
+    sum_sum_mul_le (by positivity) hα0 hα fun _ _ => by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left hβ hK
+  have b2 : ∑ i ∈ I, ∑ j ∈ J, α i * F i j ≤ 4 * a := sum_sum_mul_le ha hα0 hα hF
   have b3 : ∑ i ∈ I, ∑ j ∈ J, β j * G i j ≤ 4 * b := by
     rw [Finset.sum_comm]
-    calc ∑ j ∈ J, ∑ i ∈ I, β j * G i j = ∑ j ∈ J, β j * ∑ i ∈ I, G i j := by
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [Finset.mul_sum]
-      _ ≤ ∑ j ∈ J, β j * b :=
-          Finset.sum_le_sum fun j hj => mul_le_mul_of_nonneg_left (hG j hj) (hβ0 j hj)
-      _ = (∑ j ∈ J, β j) * b := by rw [Finset.sum_mul]
-      _ ≤ 4 * b := mul_le_mul_of_nonneg_right hβ hb
+    exact sum_sum_mul_le hb hβ0 hβ hG
   linarith
 
 /-- **One half of the six cases**: the heavy block pairs with `sᵢ ≤ tⱼ` contribute at most

@@ -137,22 +137,9 @@ private lemma measureReal_abs_lightSum_gt_le {d : ℝ} (hn : 1 ≤ n) (hd : 0 < 
   have hsd : 0 < √d := Real.sqrt_pos.mpr hd
   have hsq : √d ^ 2 = d := Real.sq_sqrt hd.le
   have hr0 : 0 ≤ √d / n := by positivity
-  -- the weights and `θ = n / (2√d)`
-  set a : UpperPair n → ℝ := pairWeight (√d / n) x y with ha
+  -- one side, for weights at most `2√d / n`, with `θ = n / (2√d)`
   set θ : ℝ := n / (2 * √d) with hθ
   have hθ0 : 0 ≤ θ := by positivity
-  have hθa : ∀ e ∈ (Finset.univ : Finset (UpperPair n)), θ * |a e| ≤ 1 := by
-    intro e _
-    calc θ * |a e| ≤ θ * (2 * (√d / n)) :=
-          mul_le_mul_of_nonneg_left (abs_pairWeight_le hr0 x y e) hθ0
-      _ = 1 := by
-        rw [hθ]
-        field_simp
-  have hθa' : ∀ e ∈ (Finset.univ : Finset (UpperPair n)), θ * |(fun e => -a e) e| ≤ 1 := by
-    intro e he
-    simpa only [abs_neg] using hθa e he
-  have hS : ∑ e, a e ^ 2 ≤ 2 := sum_sq_pairWeight_le _ hx hy
-  have hS' : ∑ e, (fun e => -a e) e ^ 2 ≤ 2 := by simpa only [neg_sq] using hS
   have hdθ : d / n * θ ^ 2 = n / 4 := by
     rw [hθ, div_pow, mul_pow, hsq]
     field_simp
@@ -160,19 +147,22 @@ private lemma measureReal_abs_lightSum_gt_le {d : ℝ} (hn : 1 ≤ n) (hd : 0 < 
   have hθt : θ * ((2 * b + 19) * √d) = (2 * b + 19) * n / 2 := by
     rw [hθ]
     field_simp
-  have hX := hA.isBernoulliFamily
-  have hq : ∀ e ∈ (Finset.univ : Finset (UpperPair n)), expect μ A e.1.1 e.1.2 ≤ d / n :=
-    fun e _ => hA.expect_le _ _
-  have h1 := hX.measureReal_le_sum_mul_sub_le Finset.univ a hq hθ0 hθa ((2 * b + 19) * √d)
-  have h2 := hX.measureReal_le_sum_mul_sub_le Finset.univ (fun e => -a e) hq hθ0 hθa'
-    ((2 * b + 19) * √d)
-  have he1 : d / n * θ ^ 2 * ∑ e, a e ^ 2 - θ * ((2 * b + 19) * √d) ≤ -((b + 9) * n) := by
-    rw [hdθ, hθt]
-    nlinarith
-  have he2 : d / n * θ ^ 2 * ∑ e, (fun e => -a e) e ^ 2 - θ * ((2 * b + 19) * √d) ≤
-      -((b + 9) * n) := by
-    rw [hdθ, hθt]
-    nlinarith
+  have key : ∀ a : UpperPair n → ℝ, (∀ e, |a e| ≤ 2 * (√d / n)) → ∑ e, a e ^ 2 ≤ 2 →
+      μ.real {ω | (2 * b + 19) * √d ≤
+        ∑ e, a e * (A ω e.1.1 e.1.2 - expect μ A e.1.1 e.1.2)} ≤ Real.exp (-((b + 9) * n)) := by
+    intro a ha ha2
+    refine (hA.isBernoulliFamily.measureReal_le_sum_mul_sub_le Finset.univ a
+      (fun e _ => hA.expect_le _ _) hθ0 (fun e _ => ?_) _).trans (Real.exp_le_exp.mpr ?_)
+    · calc θ * |a e| ≤ θ * (2 * (√d / n)) := mul_le_mul_of_nonneg_left (ha e) hθ0
+        _ = 1 := by
+          rw [hθ]
+          field_simp
+    · rw [hdθ, hθt]
+      nlinarith
+  -- both sides, for the weights of the light couples
+  set a : UpperPair n → ℝ := pairWeight (√d / n) x y
+  have ha : ∀ e, |a e| ≤ 2 * (√d / n) := abs_pairWeight_le hr0 x y
+  have hS : ∑ e, a e ^ 2 ≤ 2 := sum_sq_pairWeight_le _ hx hy
   have hlight : ∀ ω, lightSum (A ω - expect μ A) d x y =
       ∑ e, a e * (A ω e.1.1 e.1.2 - expect μ A e.1.1 e.1.2) := by
     intro ω
@@ -184,7 +174,7 @@ private lemma measureReal_abs_lightSum_gt_le {d : ℝ} (hn : 1 ≤ n) (hd : 0 < 
       ≤ μ.real ({ω | (2 * b + 19) * √d ≤
             ∑ e, a e * (A ω e.1.1 e.1.2 - expect μ A e.1.1 e.1.2)} ∪
           {ω | (2 * b + 19) * √d ≤
-            ∑ e, (fun e => -a e) e * (A ω e.1.1 e.1.2 - expect μ A e.1.1 e.1.2)}) := by
+            ∑ e, -a e * (A ω e.1.1 e.1.2 - expect μ A e.1.1 e.1.2)}) := by
         refine measureReal_mono fun ω hω => ?_
         rw [Set.mem_ofPred_eq, hlight] at hω
         rcases lt_abs.mp hω with h | h
@@ -193,8 +183,8 @@ private lemma measureReal_abs_lightSum_gt_le {d : ℝ} (hn : 1 ≤ n) (hd : 0 < 
           simp only [Set.mem_ofPred_eq, neg_mul, Finset.sum_neg_distrib]
           exact h.le
     _ ≤ Real.exp (-((b + 9) * n)) + Real.exp (-((b + 9) * n)) :=
-        (measureReal_union_le _ _).trans (add_le_add (h1.trans (Real.exp_le_exp.mpr he1))
-          (h2.trans (Real.exp_le_exp.mpr he2)))
+        (measureReal_union_le _ _).trans (add_le_add (key a ha hS) (key (fun e => -a e)
+          (fun e => (abs_neg _).trans_le (ha e)) (by simpa only [neg_sq] using hS)))
     _ = 2 * Real.exp (-((b + 9) * n)) := by ring
 
 /-! ### The union bound over the net -/

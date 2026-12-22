@@ -86,7 +86,7 @@ theorem integrable_cfc_exp_smul [Nonempty n] (hmeas : Measurable X)
     Integrable (fun ω => cfc Real.exp (θ • X ω) i j) μ := by
   refine integrable_iff_forall_entry.1 (Integrable.of_bound (C := Real.exp (θ * L))
     (measurable_cfc_exp (measurable_const_smul_matrix θ hmeas)
-      fun ω => isHermitian_smul θ (hherm ω)).aestronglyMeasurable ?_) i j
+      fun ω => (hherm ω).smul (.all θ)).aestronglyMeasurable ?_) i j
   filter_upwards [hL] with ω hω
   have h0 : 0 ≤ cfc Real.exp (θ • X ω) := cfc_nonneg fun x _ => (Real.exp_pos x).le
   rw [CStarAlgebra.norm_le_iff_le_algebraMap _ (Real.exp_pos _).le h0,
@@ -147,7 +147,7 @@ theorem expect_cfc_exp_smul_le [Nonempty n] (hmeas : Measurable X)
       cfc Real.exp ((θ ^ 2 / 2 / (1 - θ * L / 3)) • expect μ fun ω => X ω * X ω) := by
   refine (expect_cfc_exp_smul_le_one_add hmeas hherm hint hint2 hmean hL hθ hθL).trans ?_
   set B := (θ ^ 2 / 2 / (1 - θ * L / 3)) • expect μ fun ω => X ω * X ω with hB
-  have hB' : IsSelfAdjoint B := isHermitian_smul _ (isHermitian_expect_mul_self hherm hint2)
+  have hB' : IsSelfAdjoint B := (isHermitian_expect_mul_self hherm hint2).smul (.all _)
   calc 1 + B = cfc (fun x : ℝ => 1 + x) B := by
         rw [cfc_const_add 1 (fun x => x) B (by fun_prop) hB', cfc_id' ℝ B hB', map_one]
     _ ≤ cfc Real.exp B :=
@@ -164,8 +164,8 @@ theorem cfc_log_expect_cfc_exp_smul_le [Nonempty n] (hmeas : Measurable X)
     cfc Real.log (expect μ fun ω => cfc Real.exp (θ • X ω)) ≤
       (θ ^ 2 / 2 / (1 - θ * L / 3)) • expect μ fun ω => X ω * X ω := by
   have h := cfc_log_le_cfc_log (posDef_expect (integrable_cfc_exp_smul hmeas hherm hL hθ)
-    fun ω => posDef_cfc_exp (isHermitian_smul θ (hherm ω)))
+    fun ω => posDef_cfc_exp ((hherm ω).smul (.all θ)))
     (expect_cfc_exp_smul_le hmeas hherm hint hint2 hmean hL hθ hθL)
-  rwa [cfc_log_cfc_exp (isHermitian_smul _ (isHermitian_expect_mul_self hherm hint2))] at h
+  rwa [cfc_log_cfc_exp ((isHermitian_expect_mul_self hherm hint2).smul (.all _))] at h
 
 end MatrixConcentration
